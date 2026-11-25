@@ -40,14 +40,3 @@ export const news: News[] = [
   { slug: "trafic", title: "Lutte contre le trafic illicite : nouvelle liste rouge", date: "20 janvier 2026", tag: "Protection", excerpt: "Mise à jour des catégories d'objets culturels les plus exposés au trafic.", img: sao },
 ];
 
-export type Certificate = { ref: string; holder: string; object: string; issued: string; status: "valide" | "révoqué" };
-export const certificates: Certificate[] = [
-  { ref: "ICOM-CM-2026-00128", holder: "Musée National du Cameroun", object: "Masque royal à cimier d'oiseau", issued: "14 mars 2026", status: "valide" },
-  { ref: "ICOM-CM-2025-00764", holder: "Collection privée — Douala", object: "Statuette Sao en terre cuite", issued: "2 octobre 2025", status: "valide" },
-  { ref: "ICOM-CM-2024-00311", holder: "Galerie internationale", object: "Trône perlé (copie déclarée)", issued: "9 juin 2024", status: "révoqué" },
-];
-
-export function findCertificate(ref: string, list: Certificate[] = certificates) {
-  const q = ref.trim().toUpperCase();
-  return list.find((c) => c.ref === q);
-}

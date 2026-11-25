@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ConnexionRouteImport } from './routes/connexion'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as MuseesRouteImport } from './routes/musees'
 import { Route as VerificationRouteImport } from './routes/verification'
@@ -29,6 +30,11 @@ const ActualitesRoute = ActualitesRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnexionRoute = ConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalerieRoute = GalerieRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
   '/verification': typeof VerificationRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
   '/verification': typeof VerificationRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
   '/verification': typeof VerificationRoute
@@ -75,14 +84,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/actualites' | '/admin' | '/galerie' | '/musees' | '/verification'
+    | '/'
+    | '/actualites'
+    | '/admin'
+    | '/connexion'
+    | '/galerie'
+    | '/musees'
+    | '/verification'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/actualites' | '/admin' | '/galerie' | '/musees' | '/verification'
+  to:
+    | '/'
+    | '/actualites'
+    | '/admin'
+    | '/connexion'
+    | '/galerie'
+    | '/musees'
+    | '/verification'
   id:
     | '__root__'
     | '/'
     | '/actualites'
     | '/admin'
+    | '/connexion'
     | '/galerie'
     | '/musees'
     | '/verification'
@@ -92,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActualitesRoute: typeof ActualitesRoute
   AdminRoute: typeof AdminRoute
+  ConnexionRoute: typeof ConnexionRoute
   GalerieRoute: typeof GalerieRoute
   MuseesRoute: typeof MuseesRoute
   VerificationRoute: typeof VerificationRoute
@@ -118,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connexion': {
+      id: '/connexion'
+      path: '/connexion'
+      fullPath: '/connexion'
+      preLoaderRoute: typeof ConnexionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/galerie': {
@@ -148,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActualitesRoute: ActualitesRoute,
   AdminRoute: AdminRoute,
+  ConnexionRoute: ConnexionRoute,
   GalerieRoute: GalerieRoute,
   MuseesRoute: MuseesRoute,
   VerificationRoute: VerificationRoute,

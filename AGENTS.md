@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use Lovable-only gateways (AI gateway, Lovable OAuth broker). Why: the user will host on Vercel.
+- Certificate verification goes through the `verify_certificate` database function; the certificates table is readable only by admins. Why: the public can check one reference without listing all holders.
