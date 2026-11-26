@@ -12,6 +12,8 @@ export const Route = createFileRoute("/verification")({
     { name: "description", content: "Vérifiez l'authenticité d'un certificat ou document patrimonial délivré par ICOM Cameroun." },
     { property: "og:title", content: "Vérification de certificats — ICOM Cameroun" },
     { property: "og:description", content: "Saisissez la référence pour authentifier un document." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Verification,
 });

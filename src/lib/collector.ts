@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+export const serviceLabels = { card: "Carte de collectionneur", artwork: "Enregistrement d’œuvre", ownership: "Titre de propriété" } as const;
+export const categoryLabels = { sculpture: "Sculpture / masque", painting: "Peinture / dessin", textile: "Textile", ceramic: "Céramique", jewelry: "Bijou / objet de prestige", other: "Autre" } as const;
+export type ServiceKind = keyof typeof serviceLabels;
+export const requestSchema = z.object({
+  kind: z.enum(["card", "artwork", "ownership"]),
+  full_name: z.string().trim().min(2, "Indiquez votre nom complet.").max(150),
+  email: z.email("Indiquez une adresse e-mail valide.").max(255),
+  phone: z.string().trim().min(6, "Indiquez votre téléphone.").max(30).regex(/^[+0-9 ()-]+$/, "Numéro de téléphone invalide."),
+  address: z.string().trim().min(5, "Indiquez votre adresse complète.").max(500),
+  title: z.string().trim().max(200),
+  category: z.enum(["", "sculpture", "painting", "textile", "ceramic", "jewelry", "other"]),
+  material: z.string().trim().max(200),
+  dimensions: z.string().trim().max(100),
+  era: z.string().trim().max(100),
+  provenance: z.string().trim().max(2000),
+  description: z.string().trim().max(3000),
+}).superRefine((data, ctx) => {
+  if (data.kind === "card") return;
+  for (const [key, min] of [["title", 2], ["material", 2], ["dimensions", 1], ["era", 1], ["provenance", 10], ["description", 10]] as const) {
+    if (data[key].length < min) ctx.addIssue({ code: "custom", path: [key], message: "Complétez les informations de l’œuvre et sa provenance." });
+  }
+  if (!data.category) ctx.addIssue({ code: "custom", path: ["category"], message: "Choisissez la catégorie de l’œuvre." });
+});
+export type RequestForm = z.infer<typeof requestSchema>;
+export const emptyRequest: RequestForm = { kind: "card", full_name: "", email: "", phone: "", address: "", title: "", category: "", material: "", dimensions: "", era: "", provenance: "", description: "" };
+
+export function attachmentError(file: { size: number; type: string } | null, role: "image" | "document", required: boolean): string | null {
+  if (!file) return required ? (role === "image" ? "Ajoutez une photo de l’œuvre." : "Ajoutez un justificatif de propriété.") : null;
+  const allowed = role === "image" ? ["image/jpeg", "image/png", "image/webp"] : ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type)) return "Format non accepté : utilisez JPG, PNG, WebP ou PDF pour un justificatif.";
+  if (file.size === 0 || file.size > 10 * 1024 * 1024) return "Chaque fichier doit contenir des données et ne pas dépasser 10 Mo.";
+  return null;
+}

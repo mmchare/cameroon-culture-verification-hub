@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CollectionneurRouteImport } from './routes/collectionneur'
 import { Route as ConnexionRouteImport } from './routes/connexion'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as MuseesRouteImport } from './routes/musees'
@@ -30,6 +31,11 @@ const ActualitesRoute = ActualitesRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionneurRoute = CollectionneurRouteImport.update({
+  id: '/collectionneur',
+  path: '/collectionneur',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnexionRoute = ConnexionRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
   '/admin': typeof AdminRoute
+  '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actualites'
     | '/admin'
+    | '/collectionneur'
     | '/connexion'
     | '/galerie'
     | '/musees'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actualites'
     | '/admin'
+    | '/collectionneur'
     | '/connexion'
     | '/galerie'
     | '/musees'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actualites'
     | '/admin'
+    | '/collectionneur'
     | '/connexion'
     | '/galerie'
     | '/musees'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActualitesRoute: typeof ActualitesRoute
   AdminRoute: typeof AdminRoute
+  CollectionneurRoute: typeof CollectionneurRoute
   ConnexionRoute: typeof ConnexionRoute
   GalerieRoute: typeof GalerieRoute
   MuseesRoute: typeof MuseesRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collectionneur': {
+      id: '/collectionneur'
+      path: '/collectionneur'
+      fullPath: '/collectionneur'
+      preLoaderRoute: typeof CollectionneurRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connexion': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActualitesRoute: ActualitesRoute,
   AdminRoute: AdminRoute,
+  CollectionneurRoute: CollectionneurRoute,
   ConnexionRoute: ConnexionRoute,
   GalerieRoute: GalerieRoute,
   MuseesRoute: MuseesRoute,

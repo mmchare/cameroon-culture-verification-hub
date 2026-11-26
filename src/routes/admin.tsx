@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Shell } from "@/components/Shell";
 import { museums, news, artworks } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
+import { CollectorRequests } from "@/components/CollectorRequests";
 
 type Cert = { ref: string; holder: string; object: string; issued: string; status: string };
 
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/admin")({
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "Administration — ICOM Cameroun" },
     { property: "og:description", content: "Espace réservé à l'équipe ICOM Cameroun." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: Admin,
 });
@@ -68,6 +71,7 @@ function Admin() {
             <div key={l} className="border border-border bg-card p-6"><p className="font-display text-4xl text-primary">{n}</p><p className="text-sm text-muted-foreground">{l}</p></div>
           ))}
         </div>
+        <CollectorRequests admin />
         <h2 className="mt-14 font-display text-3xl">Certificats</h2>
         <form className="mt-5 grid gap-3 md:grid-cols-4" onSubmit={add}>
           {(["ref", "holder", "object"] as const).map((k) => (

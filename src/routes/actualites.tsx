@@ -8,6 +8,8 @@ export const Route = createFileRoute("/actualites")({
     { name: "description", content: "Événements, formations et protection du patrimoine culturel camerounais." },
     { property: "og:title", content: "Actualités du patrimoine — ICOM Cameroun" },
     { property: "og:description", content: "Les dernières nouvelles des musées du Cameroun." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: () => (
     <Shell>

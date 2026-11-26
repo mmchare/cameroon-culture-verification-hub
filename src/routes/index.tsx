@@ -9,6 +9,8 @@ export const Route = createFileRoute("/")({
     { name: "description", content: "Portail officiel : annuaire des musées, galerie des œuvres, vérification de certificats et actualités du patrimoine camerounais." },
     { property: "og:title", content: "ICOM UNESCO Cameroun" },
     { property: "og:description", content: "Le patrimoine muséal camerounais, documenté et protégé." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Index,
 });

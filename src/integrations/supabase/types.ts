@@ -41,6 +41,72 @@ export type Database = {
         }
         Relationships: []
       }
+      collector_requests: {
+        Row: {
+          address: string
+          category: string
+          created_at: string
+          description: string
+          dimensions: string
+          document_path: string
+          email: string
+          era: string
+          full_name: string
+          id: string
+          image_path: string
+          kind: string
+          material: string
+          payment_status: string
+          phone: string
+          provenance: string
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          category?: string
+          created_at?: string
+          description?: string
+          dimensions?: string
+          document_path?: string
+          email: string
+          era?: string
+          full_name: string
+          id?: string
+          image_path?: string
+          kind: string
+          material?: string
+          payment_status?: string
+          phone: string
+          provenance?: string
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Update: {
+          address?: string
+          category?: string
+          created_at?: string
+          description?: string
+          dimensions?: string
+          document_path?: string
+          email?: string
+          era?: string
+          full_name?: string
+          id?: string
+          image_path?: string
+          kind?: string
+          material?: string
+          payment_status?: string
+          phone?: string
+          provenance?: string
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

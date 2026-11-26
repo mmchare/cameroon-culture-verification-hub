@@ -10,6 +10,8 @@ export const Route = createFileRoute("/musees")({
     { name: "description", content: "L'annuaire complet des musées camerounais, par région et par type." },
     { property: "og:title", content: "Annuaire des musées du Cameroun" },
     { property: "og:description", content: "Trouvez un musée par région, ville ou type de collection." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Musees,
 });

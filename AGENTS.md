@@ -31,3 +31,5 @@ use the editor.
 
 - The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use Lovable-only gateways (AI gateway, Lovable OAuth broker). Why: the user will host on Vercel.
 - Certificate verification goes through the `verify_certificate` database function; the certificates table is readable only by admins. Why: the public can check one reference without listing all holders.
+- Collector workflows use browser-client queries with owner/admin database policies and private, owner-prefixed attachments; an insert trigger verifies attachment ownership. Why: dossiers must remain portable and confidential.
+- Collector requests do not issue certificates or establish legal ownership automatically. Why: a submitted dossier and a successful payment are not an administrative decision.

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/galerie")({
     { name: "description", content: "Contemplez les chefs-d'œuvre du patrimoine camerounais en plein écran." },
     { property: "og:title", content: "Galerie immersive — ICOM Cameroun" },
     { property: "og:description", content: "Masques, trônes et terres cuites des collections camerounaises." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Galerie,
 });

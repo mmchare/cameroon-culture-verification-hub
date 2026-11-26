@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { attachmentError, emptyRequest, requestSchema } from "./collector";
+
+const contact = { ...emptyRequest, full_name: "Marie Ndi", email: "marie@example.org", phone: "+237 690 123 456", address: "Quartier Bastos, Yaoundé" };
+describe("Demandes collectionneurs", () => {
+  it("permet de demander une carte sans enregistrer une œuvre", () => {
+    expect(requestSchema.safeParse(contact).success).toBe(true);
+  });
+  it("exige les caractéristiques de l’œuvre pour son enregistrement", () => {
+    expect(requestSchema.safeParse({ ...contact, kind: "artwork" }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...contact, kind: "artwork", title: "Masque familial", category: "sculpture", material: "Bois", dimensions: "35 × 20 × 15 cm", era: "XXe siècle", provenance: "Transmis par ma famille en 2020.", description: "Masque sculpté avec une patine ancienne." }).success).toBe(true);
+  });
+  it("exige une photographie pour une œuvre", () => {
+    expect(attachmentError(null, "image", true)).not.toBeNull();
+    expect(attachmentError({ size: 1500, type: "image/jpeg" }, "image", true)).toBeNull();
+  });
+  it("exige un justificatif pour une demande de titre de propriété", () => {
+    expect(attachmentError(null, "document", true)).not.toBeNull();
+    expect(attachmentError({ size: 1500, type: "application/pdf" }, "document", true)).toBeNull();
+  });
+  it("refuse les fichiers exécutables et les pièces trop volumineuses", () => {
+    expect(attachmentError({ size: 100, type: "text/html" }, "document", true)).not.toBeNull();
+    expect(attachmentError({ size: 10 * 1024 * 1024 + 1, type: "image/jpeg" }, "image", true)).not.toBeNull();
+  });
+});
