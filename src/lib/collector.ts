@@ -26,6 +26,14 @@ export const requestSchema = z.object({
 export type RequestForm = z.infer<typeof requestSchema>;
 export const emptyRequest: RequestForm = { kind: "card", full_name: "", email: "", phone: "", address: "", title: "", category: "", material: "", dimensions: "", era: "", provenance: "", description: "" };
 
+export const basePrices: Record<ServiceKind, number> = { card: 50, artwork: 75, ownership: 150 };
+export const categorySurcharge: Record<keyof typeof categoryLabels, number> = { sculpture: 25, painting: 25, textile: 15, ceramic: 15, jewelry: 40, other: 0 };
+/** Frais de dossier indicatifs en USD, sans lien avec la valeur marchande de l'œuvre. */
+export function estimatePrice(kind: ServiceKind, category: RequestForm["category"]): number {
+  return basePrices[kind] + (kind !== "card" && category ? categorySurcharge[category] : 0);
+}
+export const formatUsd = (n: number) => `${n} USD`;
+
 export function attachmentError(file: { size: number; type: string } | null, role: "image" | "document", required: boolean): string | null {
   if (!file) return required ? (role === "image" ? "Ajoutez une photo de l’œuvre." : "Ajoutez un justificatif de propriété.") : null;
   const allowed = role === "image" ? ["image/jpeg", "image/png", "image/webp"] : ["application/pdf", "image/jpeg", "image/png", "image/webp"];

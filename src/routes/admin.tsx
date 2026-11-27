@@ -45,7 +45,7 @@ function Admin() {
     <Shell><div className="mx-auto max-w-xl px-5 py-24 text-center">
       <h1 className="font-display text-4xl">Administration</h1>
       <p className="mt-4 text-muted-foreground">{state === "loading" ? "Chargement…" : state === "out" ? "Connectez-vous pour accéder à cet espace." : "Votre compte n'a pas les droits d'administration."}</p>
-      {state === "out" && <Link to="/connexion" className="mt-6 inline-block bg-primary px-6 py-3 text-primary-foreground">Se connecter</Link>}
+      {state === "out" && <Link to="/connexion" search={{ next: "admin" }} className="mt-6 inline-block bg-primary px-6 py-3 text-primary-foreground">Se connecter</Link>}
     </div></Shell>
   );
 

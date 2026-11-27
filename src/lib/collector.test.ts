@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { attachmentError, emptyRequest, requestSchema } from "./collector";
+import { attachmentError, emptyRequest, estimatePrice, requestSchema } from "./collector";
 
 const contact = { ...emptyRequest, full_name: "Marie Ndi", email: "marie@example.org", phone: "+237 690 123 456", address: "Quartier Bastos, Yaoundé" };
 describe("Demandes collectionneurs", () => {
+  it("calcule les frais indicatifs en USD", () => {
+    expect(estimatePrice("card", "")).toBe(50);
+    expect(estimatePrice("artwork", "sculpture")).toBe(100);
+    expect(estimatePrice("ownership", "jewelry")).toBe(190);
+  });
   it("permet de demander une carte sans enregistrer une œuvre", () => {
     expect(requestSchema.safeParse(contact).success).toBe(true);
   });

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FileText, Image, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { serviceLabels, categoryLabels } from "@/lib/collector";
+import { serviceLabels, categoryLabels, estimatePrice, formatUsd } from "@/lib/collector";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -31,7 +31,7 @@ function RequestItem({ request: r, admin }: { request: Tables<"collector_request
   const kind = r.kind as keyof typeof serviceLabels;
   const category = r.category as keyof typeof categoryLabels;
   return <details className="rounded-sm border border-border bg-card p-5">
-    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")} · Tarif en attente · Non payé</span></summary>
+    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")} · {formatUsd(estimatePrice(kind, (r.category || "") as never))} · Non payé</span></summary>
     <div className="mt-5 border-t border-border pt-4">
       <p className="break-all text-xs text-muted-foreground">Dossier {r.id}</p>
       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
