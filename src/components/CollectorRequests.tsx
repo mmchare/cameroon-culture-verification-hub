@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { FileText, Image, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { serviceLabels, categoryLabels, estimatePrice, formatUsd } from "@/lib/collector";
@@ -31,13 +32,13 @@ function RequestItem({ request: r, admin }: { request: Tables<"collector_request
   const kind = r.kind as keyof typeof serviceLabels;
   const category = r.category as keyof typeof categoryLabels;
   return <details className="rounded-sm border border-border bg-card p-5">
-    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")} · {formatUsd(estimatePrice(kind, (r.category || "") as never))} · Non payé</span></summary>
+    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")} · {formatUsd(r.amount_usd ?? estimatePrice(kind, (r.category || "") as never))} · {({ unpaid: "Non payé", test_paid: "Payé (test)", paid: "Payé" } as Record<string, string>)[r.payment_status]}</span></summary>
     <div className="mt-5 border-t border-border pt-4">
       <p className="break-all text-xs text-muted-foreground">Dossier {r.id}</p>
       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         {[["Demandeur", r.full_name], ["E-mail", r.email], ["Téléphone", r.phone], ["Adresse", r.address], ["Catégorie", categoryLabels[category]], ["Matériaux", r.material], ["Dimensions", r.dimensions], ["Époque", r.era], ["Provenance", r.provenance], ["Description", r.description]].filter(([, value]) => value).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd></div>)}
       </dl>
-      <div className="mt-5 flex flex-wrap gap-3">{r.image_path && <PrivateFile path={r.image_path} label="Photo" image />}{r.document_path && <PrivateFile path={r.document_path} label="Justificatif" />}</div>
+      <div className="mt-5 flex flex-wrap gap-3">{!admin && r.payment_status === "unpaid" && <Button asChild><Link to="/paiement/$id" params={{ id: r.id }}>Payer</Link></Button>}{r.payment_ref && <p className="w-full break-all text-xs text-muted-foreground">Paiement {r.payment_ref}</p>}{r.image_path && <PrivateFile path={r.image_path} label="Photo" image />}{r.document_path && <PrivateFile path={r.document_path} label="Justificatif" />}</div>
     </div>
   </details>;
 }

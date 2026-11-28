@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { attachmentError, emptyRequest, estimatePrice, requestSchema } from "./collector";
+import { attachmentError, emptyRequest, estimatePrice, requestSchema, testCardError } from "./collector";
 
 const contact = { ...emptyRequest, full_name: "Marie Ndi", email: "marie@example.org", phone: "+237 690 123 456", address: "Quartier Bastos, Yaoundé" };
 describe("Demandes collectionneurs", () => {
+  it("n'accepte que la carte de test en mode test", () => {
+    const now = new Date(2026, 10, 28);
+    expect(testCardError({ name: "Marie Ndi", number: "4242 4242 4242 4242", exp: "12/28", cvc: "123" }, now)).toBeNull();
+    expect(testCardError({ name: "Marie Ndi", number: "4000 0000 0000 0002", exp: "12/28", cvc: "123" }, now)).not.toBeNull();
+    expect(testCardError({ name: "Marie Ndi", number: "4242424242424242", exp: "01/25", cvc: "123" }, now)).not.toBeNull();
+  });
   it("calcule les frais indicatifs en USD", () => {
     expect(estimatePrice("card", "")).toBe(50);
     expect(estimatePrice("artwork", "sculpture")).toBe(100);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,8 +64,8 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
   if (step === 3) return <div role="status" className="py-8">
     <Check className="size-10 text-success" /><h2 className="mt-4 font-display text-4xl">Demande enregistrée</h2>
     <p className="mt-4">{serviceLabels[form.kind]}{form.title && ` · ${form.title}`}</p><p className="mt-2 break-all text-sm text-muted-foreground">Dossier {reference}</p>
-    <div className="mt-6 border-l-2 border-primary pl-5"><p className="font-medium">Frais indicatifs : {formatUsd(estimatePrice(form.kind, form.category))} · Aucun paiement effectué</p><p className="mt-2 text-sm text-muted-foreground">Le paiement n’est pas encore ouvert. Cette demande ne constitue ni une carte délivrée, ni un titre de propriété validé.</p></div>
-    <Button variant="outline" className="mt-7" onClick={() => { setForm({ ...emptyRequest, email }); setImage(null); setDocument(null); setConsent(false); setError(""); setStep(1); }}>Nouvelle demande<ArrowRight /></Button>
+    <div className="mt-6 border-l-2 border-primary pl-5"><p className="font-medium">Frais indicatifs : {formatUsd(estimatePrice(form.kind, form.category))} · Aucun paiement effectué</p><p className="mt-2 text-sm text-muted-foreground">Cette demande ne constitue ni une carte délivrée, ni un titre de propriété validé.</p></div>
+    <Button asChild size="lg" className="mt-7 mr-3"><Link to="/paiement/$id" params={{ id: reference }}>Procéder au paiement<ArrowRight /></Link></Button><Button variant="outline" className="mt-7" onClick={() => { setForm({ ...emptyRequest, email }); setImage(null); setDocument(null); setConsent(false); setError(""); setStep(1); }}>Nouvelle demande<ArrowRight /></Button>
   </div>;
   return <div>
     <ol className="mb-8 flex flex-wrap gap-5 border-b border-border pb-5 text-sm"><li className={step === 1 ? "font-semibold text-primary" : "text-muted-foreground"}>01 · Informations</li><li className={step === 2 ? "font-semibold text-primary" : "text-muted-foreground"}>02 · Récapitulatif</li><li className="text-muted-foreground">03 · Dépôt</li></ol>
@@ -94,7 +95,7 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
     </form> : <div>
       <h2 className="font-display text-3xl">{serviceLabels[form.kind]}</h2><dl className="mt-6 grid gap-5 text-sm sm:grid-cols-2">{Object.entries(form).filter(([key, value]) => key !== "kind" && value && (artwork || ["full_name", "email", "phone", "address"].includes(key))).map(([key, value]) => <div key={key} className="min-w-0"><dt className="text-muted-foreground">{({ full_name: "Nom", email: "E-mail", phone: "Téléphone", address: "Adresse", title: "Œuvre", category: "Catégorie", material: "Matériaux", dimensions: "Dimensions", era: "Époque", provenance: "Provenance", description: "Description" } as Record<string, string>)[key]}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{key === "category" ? categoryLabels[value as keyof typeof categoryLabels] : value}</dd></div>)}</dl>
       {artwork && <p className="mt-5 break-words text-sm">Photo : {image?.name}{document && ` · Justificatif : ${document.name}`}</p>}
-      <div className="mt-7 border-y border-border py-5"><p className="font-medium">Frais de dossier indicatifs : {formatUsd(estimatePrice(form.kind, form.category))}</p><p className="mt-2 text-sm text-muted-foreground">Ces frais couvrent l’instruction du dossier, pas une estimation de la valeur de l’œuvre. Aucun débit à cette étape.</p></div>
+      <div className="mt-7 border-y border-border py-5"><p className="font-medium">Frais de dossier indicatifs : {formatUsd(estimatePrice(form.kind, form.category))}</p><p className="mt-2 text-sm text-muted-foreground">Ces frais couvrent l’instruction du dossier, pas une estimation de la valeur de l’œuvre. Le paiement se fait à l’étape suivante.</p></div>
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       <div className="mt-7 flex flex-wrap gap-3"><Button variant="outline" disabled={busy} onClick={() => setStep(1)}><ArrowLeft />Modifier</Button><Button disabled={busy} onClick={submit}>{busy ? "Enregistrement…" : "Déposer la demande"}<ShieldCheck /></Button></div>
     </div>}

@@ -44,6 +44,7 @@ export type Database = {
       collector_requests: {
         Row: {
           address: string
+          amount_usd: number | null
           category: string
           created_at: string
           description: string
@@ -56,6 +57,8 @@ export type Database = {
           image_path: string
           kind: string
           material: string
+          paid_at: string | null
+          payment_ref: string
           payment_status: string
           phone: string
           provenance: string
@@ -65,6 +68,7 @@ export type Database = {
         }
         Insert: {
           address: string
+          amount_usd?: number | null
           category?: string
           created_at?: string
           description?: string
@@ -77,6 +81,8 @@ export type Database = {
           image_path?: string
           kind: string
           material?: string
+          paid_at?: string | null
+          payment_ref?: string
           payment_status?: string
           phone: string
           provenance?: string
@@ -86,6 +92,7 @@ export type Database = {
         }
         Update: {
           address?: string
+          amount_usd?: number | null
           category?: string
           created_at?: string
           description?: string
@@ -98,6 +105,8 @@ export type Database = {
           image_path?: string
           kind?: string
           material?: string
+          paid_at?: string | null
+          payment_ref?: string
           payment_status?: string
           phone?: string
           provenance?: string
@@ -130,6 +139,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      collector_price: {
+        Args: { _category: string; _kind: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -137,6 +150,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_request_paid: {
+        Args: { _amount: number; _id: string; _ref: string }
+        Returns: undefined
+      }
+      simulate_test_payment: { Args: { _id: string }; Returns: undefined }
       verify_certificate: {
         Args: { _ref: string }
         Returns: {

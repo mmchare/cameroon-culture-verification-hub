@@ -34,6 +34,17 @@ export function estimatePrice(kind: ServiceKind, category: RequestForm["category
 }
 export const formatUsd = (n: number) => `${n} USD`;
 
+/** Seule la carte de test Stripe est acceptée tant que le paiement réel n'est pas branché. */
+export function testCardError(card: { name: string; number: string; exp: string; cvc: string }, now = new Date()): string | null {
+  if (card.name.trim().length < 2) return "Indiquez le nom figurant sur la carte.";
+  if (card.number.replace(/\s/g, "") !== "4242424242424242") return "En mode test, seule la carte 4242 4242 4242 4242 est acceptée.";
+  const m = /^(\d{2})\/(\d{2})$/.exec(card.exp.trim());
+  const month = m ? Number(m[1]) : 0;
+  if (!m || month < 1 || month > 12 || new Date(2000 + Number(m[2]), month, 1) <= now) return "Indiquez une date d’expiration future (MM/AA).";
+  if (!/^\d{3,4}$/.test(card.cvc)) return "Le code de sécurité doit contenir 3 ou 4 chiffres.";
+  return null;
+}
+
 export function attachmentError(file: { size: number; type: string } | null, role: "image" | "document", required: boolean): string | null {
   if (!file) return required ? (role === "image" ? "Ajoutez une photo de l’œuvre." : "Ajoutez un justificatif de propriété.") : null;
   const allowed = role === "image" ? ["image/jpeg", "image/png", "image/webp"] : ["application/pdf", "image/jpeg", "image/png", "image/webp"];
