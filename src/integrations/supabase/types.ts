@@ -116,6 +116,48 @@ export type Database = {
         }
         Relationships: []
       }
+      document_records: {
+        Row: {
+          admin_notes: string
+          created_at: string
+          created_by: string
+          description: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          ref: string
+          status: string
+          title: string
+        }
+        Insert: {
+          admin_notes?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          file_name: string
+          file_path: string
+          id?: string
+          mime_type: string
+          ref?: string
+          status?: string
+          title?: string
+        }
+        Update: {
+          admin_notes?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          mime_type?: string
+          ref?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -163,6 +205,15 @@ export type Database = {
           object: string
           ref: string
           status: string
+        }[]
+      }
+      verify_document: {
+        Args: { _ref: string }
+        Returns: {
+          created_at: string
+          description: string
+          ref: string
+          title: string
         }[]
       }
     }
