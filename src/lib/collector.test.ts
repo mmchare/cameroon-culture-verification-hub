@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { attachmentError, emptyRequest, estimatePrice, requestSchema, testCardError } from "./collector";
+import { attachmentError, emptyRequest, estimatePrice, paymentConfig, requestSchema, testCardError, testMobileMoneyError } from "./collector";
 
 const contact = { ...emptyRequest, full_name: "Marie Ndi", email: "marie@example.org", phone: "+237 690 123 456", address: "Quartier Bastos, Yaoundé" };
 describe("Demandes collectionneurs", () => {
+  it("utilise le Cameroun et ne permet pas un encaissement réel", () => {
+    expect(paymentConfig.sellerCountry).toBe("CM");
+    expect(paymentConfig.mode).toBe("sandbox");
+  });
+  it("accepte seulement un numéro fictif en simulation Mobile Money", () => {
+    expect(testMobileMoneyError("+237 690 000 000")).toBeNull();
+    expect(testMobileMoneyError("690000000")).toBeNull();
+    expect(testMobileMoneyError("+237 690 123 456")).not.toBeNull();
+    expect(testMobileMoneyError("")).not.toBeNull();
+  });
   it("n'accepte que la carte de test en mode test", () => {
     const now = new Date(2026, 10, 28);
     expect(testCardError({ name: "Marie Ndi", number: "4242 4242 4242 4242", exp: "12/28", cvc: "123" }, now)).toBeNull();

@@ -34,7 +34,15 @@ export function estimatePrice(kind: ServiceKind, category: RequestForm["category
 }
 export const formatUsd = (n: number) => `${n} USD`;
 
-/** Seule la carte de test Stripe est acceptée tant que le paiement réel n'est pas branché. */
+export const paymentConfig = { sellerCountry: "CM", provider: "cinetpay", mode: "sandbox" } as const;
+
+/** La simulation n'envoie aucune demande à un opérateur ni à CinetPay. */
+export function testMobileMoneyError(phone: string): string | null {
+  const normalized = phone.replace(/[\s()-]/g, "").replace(/^\+?237/, "");
+  return normalized === "690000000" ? null : "En mode test, utilisez uniquement le numéro fictif +237 690 000 000.";
+}
+
+/** Seul ce numéro fictif de carte est accepté ; aucune carte n'est transmise. */
 export function testCardError(card: { name: string; number: string; exp: string; cvc: string }, now = new Date()): string | null {
   if (card.name.trim().length < 2) return "Indiquez le nom figurant sur la carte.";
   if (card.number.replace(/\s/g, "") !== "4242424242424242") return "En mode test, seule la carte 4242 4242 4242 4242 est acceptée.";
