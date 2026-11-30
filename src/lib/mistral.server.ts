@@ -2,7 +2,7 @@ const API = "https://api.mistral.ai/v1";
 
 async function call(path: string, key: string, body: unknown) {
   const res = await fetch(`${API}${path}`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!res.ok) { console.error(`Mistral ${path} [${res.status}]`, (await res.text()).slice(0, 500)); throw new Error(res.status === 401 ? "La clé Mistral AI est refusée." : res.status === 429 ? "Mistral AI est momentanément saturé. Réessayez dans un instant." : "L’analyse Mistral AI a échoué. Réessayez."); }
+  if (!res.ok) { console.error(`Mistral ${path} [${res.status}]`, (await res.text()).slice(0, 500)); throw new Error(res.status === 401 ? "La clé Mistral AI est refusée." : res.status === 402 ? "Votre compte Mistral AI n’a pas d’abonnement ou de budget actif. Activez-le dans la console Mistral (Billing), puis réessayez." : res.status === 429 ? "Mistral AI est momentanément saturé. Réessayez dans un instant." : "L’analyse Mistral AI a échoué. Réessayez."); }
   return res.json() as Promise<any>;
 }
 
