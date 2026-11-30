@@ -6,7 +6,7 @@
 - [ ] Paiement réel CinetPay — attend le compte marchand validé, ses identifiants et la règle USD vers XAF avant toute facturation.
 
 # Fiches documentaires administratives
-- [ ] Dépôt privé de photo ou PDF et notes complémentaires, identifiant unique.
-- [ ] Description éditable et publication volontaire ; consultation publique par identifiant exact.
+- [x] Dépôt privé de photo ou PDF et notes complémentaires, identifiant unique.
+- [x] Description éditable et publication volontaire ; consultation publique par identifiant exact.
 - [ ] Analyse Mistral AI portable — attend sa clé privée.
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.

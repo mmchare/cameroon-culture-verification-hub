@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import { museums, news, artworks } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
 import { CollectorRequests } from "@/components/CollectorRequests";
+import { AdminDocuments } from "@/components/AdminDocuments";
 
 type Cert = { ref: string; holder: string; object: string; issued: string; status: string };
 
@@ -26,6 +27,7 @@ function Admin() {
   const [list, setList] = useState<Cert[]>([]);
   const [f, setF] = useState({ ref: "", holder: "", object: "" });
   const [err, setErr] = useState("");
+  const [uid, setUid] = useState("");
 
   const load = async () => {
     const { data } = await supabase.from("certificates").select("ref,holder,object,issued,status").order("created_at", { ascending: false });
@@ -37,7 +39,7 @@ function Admin() {
       if (!user) return setState("out");
       const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
       if (!isAdmin) return setState("denied");
-      setState("ok"); load();
+      setUid(user.id); setState("ok"); load();
     })();
   }, []);
 
@@ -71,6 +73,7 @@ function Admin() {
             <div key={l} className="border border-border bg-card p-6"><p className="font-display text-4xl text-primary">{n}</p><p className="text-sm text-muted-foreground">{l}</p></div>
           ))}
         </div>
+        <AdminDocuments userId={uid} />
         <CollectorRequests admin />
         <h2 className="mt-14 font-display text-3xl">Certificats</h2>
         <form className="mt-5 grid gap-3 md:grid-cols-4" onSubmit={add}>
