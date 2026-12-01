@@ -122,11 +122,14 @@ export type Database = {
           created_at: string
           created_by: string
           description: string
+          doc_type: string
           file_name: string
           file_path: string
+          holder: string
           id: string
           mime_type: string
           ref: string
+          reserves: string
           status: string
           title: string
         }
@@ -135,11 +138,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string
+          doc_type?: string
           file_name: string
           file_path: string
+          holder?: string
           id?: string
           mime_type: string
           ref?: string
+          reserves?: string
           status?: string
           title?: string
         }
@@ -148,11 +154,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string
+          doc_type?: string
           file_name?: string
           file_path?: string
+          holder?: string
           id?: string
           mime_type?: string
           ref?: string
+          reserves?: string
           status?: string
           title?: string
         }
@@ -192,6 +201,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_published_document_file: { Args: { _path: string }; Returns: boolean }
       mark_request_paid: {
         Args: { _amount: number; _id: string; _ref: string }
         Returns: undefined
@@ -212,7 +222,12 @@ export type Database = {
         Returns: {
           created_at: string
           description: string
+          doc_type: string
+          file_path: string
+          holder: string
+          mime_type: string
           ref: string
+          reserves: string
           title: string
         }[]
       }
