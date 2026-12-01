@@ -29,9 +29,9 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use Lovable-only gateways (AI gateway, Lovable OAuth broker). Why: the user will host on Vercel.
+- The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use the Lovable OAuth broker; the Lovable AI Gateway is allowed (user's choice) and needs LOVABLE_API_KEY set in Vercel env. Why: the user will host on Vercel.
 - Certificate verification goes through the `verify_certificate` database function; the certificates table is readable only by admins. Why: the public can check one reference without listing all holders.
 - Collector workflows use browser-client queries with owner/admin database policies and private, owner-prefixed attachments; an insert trigger verifies attachment ownership. Why: dossiers must remain portable and confidential.
 - Collector requests do not issue certificates or establish legal ownership automatically. Why: a submitted dossier and a successful payment are not an administrative decision.
 - Collector payments remain sandbox-only: the owner-scoped database function recomputes amounts and records `test_paid`; the local simulator supports Mobile Money and a fictitious card, with no provider calls or automatic Stripe fallback. Future live checkout must use a portable hosted provider checkout and verified server-side payment status. Why: prevent accidental live collection while a suitable merchant account is not connected.
-- Document records: admins upload originals to a private bucket; Mistral AI (MISTRAL_API_KEY, direct fetch from an admin-checked server function) only drafts the description; the public reads published records solely via `verify_document(ref)`, never notes or files. Why: portable to Vercel, human review before publication, confidential originals.
+- Document records: admins upload originals to a private bucket; the Lovable AI Gateway SDK (from an admin-checked server function) only drafts the description; the public reads published records solely via `verify_document(ref)`, never notes or files. Why: portable to Vercel, human review before publication, confidential originals.

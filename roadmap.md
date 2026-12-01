@@ -8,5 +8,5 @@
 # Fiches documentaires administratives
 - [x] Dépôt privé de photo ou PDF et notes complémentaires, identifiant unique.
 - [x] Description éditable et publication volontaire ; consultation publique par identifiant exact.
-- [ ] Analyse Mistral AI portable — attend sa clé privée.
+- [x] Analyse par l’IA intégrée Lovable (clé LOVABLE_API_KEY à copier dans Vercel).
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.
