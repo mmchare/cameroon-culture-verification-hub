@@ -1,16 +1,11 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, Shell } from "@/components/Shell";
 import { news } from "@/data/site";
 
 export const Route = createFileRoute("/actualites")({
-  head: () => ({ meta: [
-    { title: "Actualités du patrimoine — ICOM Cameroun" },
-    { name: "description", content: "Événements, formations et protection du patrimoine culturel camerounais." },
-    { property: "og:title", content: "Actualités du patrimoine — ICOM Cameroun" },
-    { property: "og:description", content: "Les dernières nouvelles des musées du Cameroun." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/actualites", "Actualités des musées et du patrimoine camerounais — ICOM", "Parcourez les sujets du patrimoine culturel camerounais : musées, documentation, conservation et restitution. Contenus de démonstration à confirmer.", { type: "CollectionPage" }),
   component: () => (
     <Shell>
       <PageHero eyebrow="Actualités" title="La vie du patrimoine" intro="Événements, restitutions, formations et protection des biens culturels." />

@@ -11,3 +11,8 @@
 - [x] Analyse par l’IA intégrée Lovable (clé LOVABLE_API_KEY à copier dans Vercel).
 - [x] Résultat public : pièce (photo ou lecteur PDF), notice, type, titulaire et avis de réserve.
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.
+
+# SEO public
+- [ ] Recherche de mots-clés et contenus utiles sur les pages existantes.
+- [ ] Métadonnées par page, données structurées et sitemap excluant les espaces privés.
+- [ ] Vérification des pages rendues et du sitemap.

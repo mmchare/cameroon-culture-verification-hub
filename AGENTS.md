@@ -35,3 +35,6 @@ use the editor.
 - Collector requests do not issue certificates or establish legal ownership automatically. Why: a submitted dossier and a successful payment are not an administrative decision.
 - Collector payments remain sandbox-only: the owner-scoped database function recomputes amounts and records `test_paid`; the local simulator supports Mobile Money and a fictitious card, with no provider calls or automatic Stripe fallback. Future live checkout must use a portable hosted provider checkout and verified server-side payment status. Why: prevent accidental live collection while a suitable merchant account is not connected.
 - Document records: admins upload originals to a private bucket; the Lovable AI Gateway SDK (from an admin-checked server function) only drafts the description; the public reads published records solely via `verify_document(ref)`, never notes or files. Why: portable to Vercel, human review before publication, confidential originals.
+
+- Public page metadata uses the shared SEO helper; canonical links belong to leaf routes only. Why: keep page identity consistent without duplicated head tags.
+- The sitemap derives public URLs from required route staticData.sitemap decisions; private account, admin, auth and checkout pages are excluded. Why: new public pages stay discoverable without exposing confidential workflows.

@@ -12,6 +12,7 @@ import { startCheckout } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/paiement/$id")({
   ssr: false,
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { retour?: "ok" } => (s["retour"] === "ok" ? { retour: "ok" } : {}),
   head: () => ({ meta: [
     { title: "Paiement de votre demande — ICOM UNESCO Cameroun" },

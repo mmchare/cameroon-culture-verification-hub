@@ -14,8 +14,10 @@ import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CollectionneurRouteImport } from './routes/collectionneur'
 import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as DemarchesRouteImport } from './routes/demarches'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as MuseesRouteImport } from './routes/musees'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as PaiementIdRouteImport } from './routes/paiement.$id'
 
@@ -44,6 +46,11 @@ const ConnexionRoute = ConnexionRouteImport.update({
   path: '/connexion',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemarchesRoute = DemarchesRouteImport.update({
+  id: '/demarches',
+  path: '/demarches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalerieRoute = GalerieRouteImport.update({
   id: '/galerie',
   path: '/galerie',
@@ -52,6 +59,11 @@ const GalerieRoute = GalerieRouteImport.update({
 const MuseesRoute = MuseesRouteImport.update({
   id: '/musees',
   path: '/musees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificationRoute = VerificationRouteImport.update({
@@ -71,8 +83,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
   '/paiement/$id': typeof PaiementIdRoute
 }
@@ -82,8 +96,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
   '/paiement/$id': typeof PaiementIdRoute
 }
@@ -94,8 +110,10 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/musees': typeof MuseesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
   '/paiement/$id': typeof PaiementIdRoute
 }
@@ -107,8 +125,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/demarches'
     | '/galerie'
     | '/musees'
+    | '/sitemap.xml'
     | '/verification'
     | '/paiement/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -118,8 +138,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/demarches'
     | '/galerie'
     | '/musees'
+    | '/sitemap.xml'
     | '/verification'
     | '/paiement/$id'
   id:
@@ -129,8 +151,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/demarches'
     | '/galerie'
     | '/musees'
+    | '/sitemap.xml'
     | '/verification'
     | '/paiement/$id'
   fileRoutesById: FileRoutesById
@@ -141,8 +165,10 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CollectionneurRoute: typeof CollectionneurRoute
   ConnexionRoute: typeof ConnexionRoute
+  DemarchesRoute: typeof DemarchesRoute
   GalerieRoute: typeof GalerieRoute
   MuseesRoute: typeof MuseesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VerificationRoute: typeof VerificationRoute
   PaiementIdRoute: typeof PaiementIdRoute
 }
@@ -184,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConnexionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demarches': {
+      id: '/demarches'
+      path: '/demarches'
+      fullPath: '/demarches'
+      preLoaderRoute: typeof DemarchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/galerie': {
       id: '/galerie'
       path: '/galerie'
@@ -196,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/musees'
       fullPath: '/musees'
       preLoaderRoute: typeof MuseesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verification': {
@@ -221,8 +261,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CollectionneurRoute: CollectionneurRoute,
   ConnexionRoute: ConnexionRoute,
+  DemarchesRoute: DemarchesRoute,
   GalerieRoute: GalerieRoute,
   MuseesRoute: MuseesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   VerificationRoute: VerificationRoute,
   PaiementIdRoute: PaiementIdRoute,
 }

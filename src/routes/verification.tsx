@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
@@ -9,14 +10,8 @@ type Doc = { ref: string; title: string; description: string; created_at: string
 type Certificate = { ref: string; holder: string; object: string; issued: string; status: string };
 
 export const Route = createFileRoute("/verification")({
-  head: () => ({ meta: [
-    { title: "Vérifier un certificat — ICOM Cameroun" },
-    { name: "description", content: "Vérifiez l'authenticité d'un certificat ou document patrimonial délivré par ICOM Cameroun." },
-    { property: "og:title", content: "Vérification de certificats — ICOM Cameroun" },
-    { property: "og:description", content: "Saisissez la référence pour authentifier un document." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/verification", "Vérification de certificat et document d’art — ICOM Cameroun", "Recherchez une référence de certificat ou une fiche d’œuvre publiée : description, photo ou PDF et avis de réserve, sans accès aux dossiers privés."),
   component: Verification,
 });
 

@@ -8,7 +8,7 @@ const nav = [
   { to: "/galerie", label: "Galerie" },
   { to: "/verification", label: "Vérification" },
   { to: "/actualites", label: "Actualités" },
-  { to: "/collectionneur", label: "Collectionneurs" },
+  { to: "/demarches", label: "Collectionneurs" },
   { to: "/admin", label: "Administration" },
 ] as const;
 

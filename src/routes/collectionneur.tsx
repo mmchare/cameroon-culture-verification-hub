@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -9,14 +10,8 @@ import { CollectorRequests } from "@/components/CollectorRequests";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/collectionneur")({
-  head: () => ({ meta: [
-    { title: "Espace collectionneur — ICOM UNESCO Cameroun" },
-    { name: "description", content: "Demandez une carte de collectionneur, déposez une œuvre ou un dossier de titre de propriété et suivez vos démarches." },
-    { property: "og:title", content: "Espace collectionneur — ICOM UNESCO Cameroun" },
-    { property: "og:description", content: "Cartes de collectionneur, enregistrement d’œuvres et demandes de titre de propriété." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: false },
+  head: () => pageHead("/collectionneur", "Espace personnel collectionneur — ICOM Cameroun", "Accédez à vos demandes de carte de collectionneur, d’enregistrement d’œuvre et de titre de propriété, ainsi qu’au suivi de vos dossiers privés.", { noindex: true }),
   component: Collectionneur,
 });
 

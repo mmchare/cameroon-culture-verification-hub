@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHero, Shell } from "@/components/Shell";
@@ -6,15 +7,8 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/connexion")({
   validateSearch: (search: Record<string, unknown>): { next: "collectionneur" | "admin" } => ({ next: search["next"] === "collectionneur" ? "collectionneur" : "admin" }),
-  head: () => ({ meta: [
-    { title: "Connexion — ICOM Cameroun" },
-    { name: "description", content: "Accès réservé à l'équipe ICOM Cameroun." },
-    { name: "robots", content: "noindex" },
-    { property: "og:title", content: "Connexion — ICOM Cameroun" },
-    { property: "og:description", content: "Accès à l'espace d'administration." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  staticData: { sitemap: false },
+  head: () => pageHead("/connexion", "Connexion à votre compte — ICOM Cameroun", "Connectez-vous ou créez un compte pour vos démarches de collectionneur. L’administration reste réservée aux personnes autorisées.", { noindex: true }),
   component: Connexion,
 });
 

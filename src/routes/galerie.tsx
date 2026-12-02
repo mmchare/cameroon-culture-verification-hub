@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -5,14 +6,8 @@ import { Shell } from "@/components/Shell";
 import { artworks } from "@/data/site";
 
 export const Route = createFileRoute("/galerie")({
-  head: () => ({ meta: [
-    { title: "Galerie immersive des œuvres — ICOM Cameroun" },
-    { name: "description", content: "Contemplez les chefs-d'œuvre du patrimoine camerounais en plein écran." },
-    { property: "og:title", content: "Galerie immersive — ICOM Cameroun" },
-    { property: "og:description", content: "Masques, trônes et terres cuites des collections camerounaises." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/galerie", "Art camerounais : masques bamiléké et art bamoun — ICOM", "Explorez une galerie illustrative d’art camerounais : masque bamiléké, trône perlé bamoun et terre cuite sao, avec notices et vue en plein écran.", { type: "CollectionPage" }),
   component: Galerie,
 });
 

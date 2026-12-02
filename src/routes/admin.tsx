@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/Shell";
@@ -10,15 +11,8 @@ type Cert = { ref: string; holder: string; object: string; issued: string; statu
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  head: () => ({ meta: [
-    { title: "Espace d'administration — ICOM Cameroun" },
-    { name: "description", content: "Gestion des certificats, musées, œuvres et actualités." },
-    { name: "robots", content: "noindex" },
-    { property: "og:title", content: "Administration — ICOM Cameroun" },
-    { property: "og:description", content: "Espace réservé à l'équipe ICOM Cameroun." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  staticData: { sitemap: false },
+  head: () => pageHead("/admin", "Administration des documents — ICOM Cameroun", "Espace réservé à la gestion et à la publication des fiches documentaires et des certificats.", { noindex: true }),
   component: Admin,
 });
 

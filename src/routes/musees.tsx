@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { MapPin, Search } from "lucide-react";
@@ -5,14 +6,8 @@ import { PageHero, Shell } from "@/components/Shell";
 import { museums } from "@/data/site";
 
 export const Route = createFileRoute("/musees")({
-  head: () => ({ meta: [
-    { title: "Annuaire des musées du Cameroun — ICOM Cameroun" },
-    { name: "description", content: "L'annuaire complet des musées camerounais, par région et par type." },
-    { property: "og:title", content: "Annuaire des musées du Cameroun" },
-    { property: "og:description", content: "Trouvez un musée par région, ville ou type de collection." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/musees", "Musées du Cameroun : Yaoundé, Douala, Foumban — ICOM", "Trouvez un musée au Cameroun par ville ou région : Musée national à Yaoundé, musée royal de Foumban, Musée des Civilisations à Dschang et Douala.", { type: "CollectionPage" }),
   component: Musees,
 });
 

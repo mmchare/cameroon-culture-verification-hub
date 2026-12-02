@@ -1,17 +1,12 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { artworks, images, museums, news } from "@/data/site";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "ICOM UNESCO Cameroun — Patrimoine et musées du Cameroun" },
-    { name: "description", content: "Portail officiel : annuaire des musées, galerie des œuvres, vérification de certificats et actualités du patrimoine camerounais." },
-    { property: "og:title", content: "ICOM UNESCO Cameroun" },
-    { property: "og:description", content: "Le patrimoine muséal camerounais, documenté et protégé." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  staticData: { sitemap: true },
+  head: () => pageHead("/", "Musées et patrimoine culturel du Cameroun — ICOM UNESCO", "Explorez les musées du Cameroun, les arts bamiléké, bamoun et sao. Consultez les fiches documentaires et vérifiez un certificat par référence."),
   component: Index,
 });
 
