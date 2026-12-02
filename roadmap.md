@@ -9,4 +9,5 @@
 - [x] Dépôt privé de photo ou PDF et notes complémentaires, identifiant unique.
 - [x] Description éditable et publication volontaire ; consultation publique par identifiant exact.
 - [x] Analyse par l’IA intégrée Lovable (clé LOVABLE_API_KEY à copier dans Vercel).
+- [x] Résultat public : pièce (photo ou lecteur PDF), notice, type, titulaire et avis de réserve.
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.
