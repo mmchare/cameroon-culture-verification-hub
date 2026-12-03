@@ -13,6 +13,6 @@
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.
 
 # SEO public
-- [ ] Recherche de mots-clés et contenus utiles sur les pages existantes.
-- [ ] Métadonnées par page, données structurées et sitemap excluant les espaces privés.
-- [ ] Vérification des pages rendues et du sitemap.
+- [x] Recherche de mots-clés et contenus utiles sur les pages existantes.
+- [x] Métadonnées par page, données structurées et sitemap excluant les espaces privés.
+- [x] Vérification des pages rendues et du sitemap.
