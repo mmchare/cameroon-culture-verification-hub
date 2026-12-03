@@ -1,11 +1,11 @@
 import { pageHead } from "@/lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { MapPin, Search } from "lucide-react";
 import { PageHero, Shell } from "@/components/Shell";
-import { museums } from "@/data/site";
+import { museums, museumSlug } from "@/data/site";
 
-export const Route = createFileRoute("/musees")({
+export const Route = createFileRoute("/musees/")({
   staticData: { sitemap: true },
   head: () => pageHead("/musees", "Musées du Cameroun : Yaoundé, Douala, Foumban — ICOM", "Trouvez un musée au Cameroun par ville ou région : Musée national à Yaoundé, musée royal de Foumban, Musée des Civilisations à Dschang et Douala.", { type: "CollectionPage" }),
   component: Musees,
@@ -33,7 +33,7 @@ function Musees() {
           {list.map((m) => (
             <article key={m.name} className="bg-card p-7 transition hover:bg-secondary/50">
               <p className="text-xs uppercase tracking-widest text-primary">{m.type}</p>
-              <h3 className="mt-2 font-display text-2xl">{m.name}</h3>
+              <h3 className="mt-2 font-display text-2xl"><Link to="/musees/$slug" params={{ slug: museumSlug(m) }} className="hover:text-primary">{m.name}</Link></h3>
               <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{m.city} · {m.region}</p>
               <p className="mt-4 text-sm leading-relaxed">{m.desc}</p>
             </article>

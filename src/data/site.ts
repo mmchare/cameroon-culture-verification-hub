@@ -6,6 +6,7 @@ import hall from "@/assets/hall.jpg";
 export const images = { mask, throne, sao, hall };
 
 export type Museum = { name: string; city: string; region: string; type: string; desc: string };
+export const museumSlug = (m: Museum) => m.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const museums: Museum[] = [
   { name: "Musée National du Cameroun", city: "Yaoundé", region: "Centre", type: "National", desc: "Installé dans l'ancien palais présidentiel, il retrace l'histoire et les cultures du pays." },
   { name: "Musée du Palais Royal de Foumban", city: "Foumban", region: "Ouest", type: "Royal", desc: "Trésors de la dynastie Bamoun : trônes perlés, armes et manuscrits du roi Njoya." },

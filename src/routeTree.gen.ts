@@ -16,9 +16,10 @@ import { Route as CollectionneurRouteImport } from './routes/collectionneur'
 import { Route as ConnexionRouteImport } from './routes/connexion'
 import { Route as DemarchesRouteImport } from './routes/demarches'
 import { Route as GalerieRouteImport } from './routes/galerie'
-import { Route as MuseesRouteImport } from './routes/musees'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as VerificationRouteImport } from './routes/verification'
+import { Route as MuseesIndexRouteImport } from './routes/musees.index'
+import { Route as MuseesSlugRouteImport } from './routes/musees.$slug'
 import { Route as PaiementIdRouteImport } from './routes/paiement.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -56,11 +57,6 @@ const GalerieRoute = GalerieRouteImport.update({
   path: '/galerie',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MuseesRoute = MuseesRouteImport.update({
-  id: '/musees',
-  path: '/musees',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -69,6 +65,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const VerificationRoute = VerificationRouteImport.update({
   id: '/verification',
   path: '/verification',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MuseesIndexRoute = MuseesIndexRouteImport.update({
+  id: '/musees/',
+  path: '/musees/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MuseesSlugRoute = MuseesSlugRouteImport.update({
+  id: '/musees/$slug',
+  path: '/musees/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaiementIdRoute = PaiementIdRouteImport.update({
@@ -85,10 +91,11 @@ export interface FileRoutesByFullPath {
   '/connexion': typeof ConnexionRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
-  '/musees': typeof MuseesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
+  '/musees/$slug': typeof MuseesSlugRoute
   '/paiement/$id': typeof PaiementIdRoute
+  '/musees/': typeof MuseesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,10 +105,11 @@ export interface FileRoutesByTo {
   '/connexion': typeof ConnexionRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
-  '/musees': typeof MuseesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
+  '/musees/$slug': typeof MuseesSlugRoute
   '/paiement/$id': typeof PaiementIdRoute
+  '/musees': typeof MuseesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,10 +120,11 @@ export interface FileRoutesById {
   '/connexion': typeof ConnexionRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
-  '/musees': typeof MuseesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/verification': typeof VerificationRoute
+  '/musees/$slug': typeof MuseesSlugRoute
   '/paiement/$id': typeof PaiementIdRoute
+  '/musees/': typeof MuseesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,10 +136,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/demarches'
     | '/galerie'
-    | '/musees'
     | '/sitemap.xml'
     | '/verification'
+    | '/musees/$slug'
     | '/paiement/$id'
+    | '/musees/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,10 +150,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/demarches'
     | '/galerie'
-    | '/musees'
     | '/sitemap.xml'
     | '/verification'
+    | '/musees/$slug'
     | '/paiement/$id'
+    | '/musees'
   id:
     | '__root__'
     | '/'
@@ -153,10 +164,11 @@ export interface FileRouteTypes {
     | '/connexion'
     | '/demarches'
     | '/galerie'
-    | '/musees'
     | '/sitemap.xml'
     | '/verification'
+    | '/musees/$slug'
     | '/paiement/$id'
+    | '/musees/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,10 +179,11 @@ export interface RootRouteChildren {
   ConnexionRoute: typeof ConnexionRoute
   DemarchesRoute: typeof DemarchesRoute
   GalerieRoute: typeof GalerieRoute
-  MuseesRoute: typeof MuseesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VerificationRoute: typeof VerificationRoute
+  MuseesSlugRoute: typeof MuseesSlugRoute
   PaiementIdRoute: typeof PaiementIdRoute
+  MuseesIndexRoute: typeof MuseesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,13 +237,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GalerieRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/musees': {
-      id: '/musees'
-      path: '/musees'
-      fullPath: '/musees'
-      preLoaderRoute: typeof MuseesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -243,6 +249,20 @@ declare module '@tanstack/react-router' {
       path: '/verification'
       fullPath: '/verification'
       preLoaderRoute: typeof VerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/musees/': {
+      id: '/musees/'
+      path: '/musees'
+      fullPath: '/musees/'
+      preLoaderRoute: typeof MuseesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/musees/$slug': {
+      id: '/musees/$slug'
+      path: '/musees/$slug'
+      fullPath: '/musees/$slug'
+      preLoaderRoute: typeof MuseesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paiement/$id': {
@@ -263,10 +283,11 @@ const rootRouteChildren: RootRouteChildren = {
   ConnexionRoute: ConnexionRoute,
   DemarchesRoute: DemarchesRoute,
   GalerieRoute: GalerieRoute,
-  MuseesRoute: MuseesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VerificationRoute: VerificationRoute,
+  MuseesSlugRoute: MuseesSlugRoute,
   PaiementIdRoute: PaiementIdRoute,
+  MuseesIndexRoute: MuseesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
