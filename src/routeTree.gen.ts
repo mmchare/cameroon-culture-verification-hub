@@ -14,6 +14,7 @@ import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CollectionneurRouteImport } from './routes/collectionneur'
 import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DemarchesRouteImport } from './routes/demarches'
 import { Route as GalerieRouteImport } from './routes/galerie'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -45,6 +46,11 @@ const CollectionneurRoute = CollectionneurRouteImport.update({
 const ConnexionRoute = ConnexionRouteImport.update({
   id: '/connexion',
   path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemarchesRoute = DemarchesRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/contact': typeof ContactRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/contact': typeof ContactRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/collectionneur': typeof CollectionneurRoute
   '/connexion': typeof ConnexionRoute
+  '/contact': typeof ContactRoute
   '/demarches': typeof DemarchesRoute
   '/galerie': typeof GalerieRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/contact'
     | '/demarches'
     | '/galerie'
     | '/sitemap.xml'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/contact'
     | '/demarches'
     | '/galerie'
     | '/sitemap.xml'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/collectionneur'
     | '/connexion'
+    | '/contact'
     | '/demarches'
     | '/galerie'
     | '/sitemap.xml'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CollectionneurRoute: typeof CollectionneurRoute
   ConnexionRoute: typeof ConnexionRoute
+  ContactRoute: typeof ContactRoute
   DemarchesRoute: typeof DemarchesRoute
   GalerieRoute: typeof GalerieRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -221,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/connexion'
       fullPath: '/connexion'
       preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demarches': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CollectionneurRoute: CollectionneurRoute,
   ConnexionRoute: ConnexionRoute,
+  ContactRoute: ContactRoute,
   DemarchesRoute: DemarchesRoute,
   GalerieRoute: GalerieRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

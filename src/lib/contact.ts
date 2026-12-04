@@ -1,0 +1,14 @@
+import { z } from "zod";
+
+export const contactSchema = z.object({
+  full_name: z.string().trim().min(2, "Indiquez votre nom.").max(150),
+  email: z.email("Indiquez une adresse e-mail valide.").max(255),
+  subject: z.string().trim().min(2, "Indiquez un sujet.").max(200),
+  message: z.string().trim().min(10, "Votre message doit contenir au moins 10 caractères.").max(5000),
+});
+export type ContactForm = z.infer<typeof contactSchema>;
+
+export const replySchema = z.object({
+  body: z.string().trim().min(2, "Écrivez une réponse.").max(5000),
+  payment_url: z.union([z.literal(""), z.url({ protocol: /^https$/, error: "Le lien de paiement doit commencer par https://." })]),
+});

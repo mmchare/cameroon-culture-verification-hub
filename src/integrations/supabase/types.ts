@@ -23,6 +23,7 @@ export type Database = {
           ref: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           holder: string
@@ -66,6 +67,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           amount_usd?: number | null
@@ -116,6 +118,37 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          handled: boolean
+          id: string
+          message: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          handled?: boolean
+          id?: string
+          message: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          handled?: boolean
+          id?: string
+          message?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       document_records: {
         Row: {
           admin_notes: string
@@ -133,6 +166,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string
           created_at?: string
@@ -167,12 +201,49 @@ export type Database = {
         }
         Relationships: []
       }
+      request_replies: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          payment_url: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          payment_url?: string
+          request_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          payment_url?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_replies_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "collector_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

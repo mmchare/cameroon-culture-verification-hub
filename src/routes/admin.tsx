@@ -6,6 +6,7 @@ import { museums, news, artworks } from "@/data/site";
 import { supabase } from "@/integrations/supabase/client";
 import { CollectorRequests } from "@/components/CollectorRequests";
 import { AdminDocuments } from "@/components/AdminDocuments";
+import { AdminContactMessages } from "@/components/AdminContactMessages";
 
 type Cert = { ref: string; holder: string; object: string; issued: string; status: string };
 
@@ -69,6 +70,7 @@ function Admin() {
         </div>
         <AdminDocuments userId={uid} />
         <CollectorRequests admin />
+        <AdminContactMessages />
         <h2 className="mt-14 font-display text-3xl">Certificats</h2>
         <form className="mt-5 grid gap-3 md:grid-cols-4" onSubmit={add}>
           {(["ref", "holder", "object"] as const).map((k) => (

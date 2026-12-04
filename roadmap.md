@@ -3,6 +3,9 @@
 - [x] Demandes et pièces privées, suivi personnel et consultation administrative.
 - [x] Barème indicatif en USD selon la démarche et la catégorie d’œuvre.
 - [x] Paiement de test adapté au Cameroun : MTN MoMo, Orange Money et carte fictive ; bascule Stripe retirée.
+- [x] Plus de prix ni paiement à l’avance : réponse admin sous 72 h dans « Mes demandes », lien de paiement joint si besoin.
+- [x] Formulaire de contact public, messages lisibles dans l’administration.
+- [ ] E-mails vers ICOM et vers le demandeur — attend un domaine d’envoi vérifié et l’adresse de réception d’ICOM.
 - [ ] Paiement réel CinetPay — attend le compte marchand validé, ses identifiants et la règle USD vers XAF avant toute facturation.
 
 # Fiches documentaires administratives

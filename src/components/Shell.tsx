@@ -9,6 +9,7 @@ const nav = [
   { to: "/verification", label: "Vérification" },
   { to: "/actualites", label: "Actualités" },
   { to: "/demarches", label: "Collectionneurs" },
+  { to: "/contact", label: "Contact" },
   { to: "/admin", label: "Administration" },
 ] as const;
 
@@ -45,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="text-sm opacity-80 space-y-2">
             {nav.map((n) => <Link key={n.to} to={n.to} className="block hover:text-gold">{n.label}</Link>)}
           </div>
-          <div className="text-sm opacity-70">Yaoundé, Cameroun<br />contact@icom-cameroun.org</div>
+          <div className="text-sm opacity-70">Yaoundé, Cameroun<br /><Link to="/contact" className="hover:text-gold">Nous écrire</Link></div>
         </div>
         <p className="border-t border-ink-foreground/10 py-5 text-center text-xs opacity-50">© 2026 ICOM UNESCO Cameroun</p>
       </footer>
