@@ -39,3 +39,4 @@ use the editor.
 
 - Public page metadata uses the shared SEO helper; canonical links belong to leaf routes only. Why: keep page identity consistent without duplicated head tags.
 - The sitemap derives public URLs from required route staticData.sitemap decisions; private account, admin, auth and checkout pages are excluded. Why: new public pages stay discoverable without exposing confidential workflows.
+- Request inbox indicators derive from persisted request replies, not payment status; browser queries retain owner/admin policies. Why: a reply or a payment link must not imply certification or a confirmed payment.

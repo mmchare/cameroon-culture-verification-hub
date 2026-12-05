@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { FileText, Image, ExternalLink, CreditCard } from "lucide-react";
+import { FileText, Image, ExternalLink, CreditCard, MessageSquare, Clock, Search, RefreshCw, Send } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { replySchema } from "@/lib/contact";
@@ -8,8 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { serviceLabels, categoryLabels } from "@/lib/collector";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
+import { matchesMessageSearch, responseDeadline } from "@/lib/request-tracking";
 
 export function CollectorRequests({ userId, admin = false }: { userId?: string; admin?: boolean }) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const query = useQuery({
     queryKey: ["collector-requests", admin ? "admin" : userId],
     enabled: admin || !!userId,
@@ -18,57 +21,75 @@ export function CollectorRequests({ userId, admin = false }: { userId?: string; 
       if (!admin && userId) request = request.eq("user_id", userId);
       const { data, error } = await request;
       if (error) throw error;
-      return data;
+      if (!data?.length) return [];
+      const { data: replies, error: replyError } = await supabase.from("request_replies").select("request_id,created_at").in("request_id", data.map((r) => r.id)).order("created_at", { ascending: false });
+      if (replyError) throw replyError;
+      const latest = new Map<string, string>();
+      for (const reply of replies ?? []) if (!latest.has(reply.request_id)) latest.set(reply.request_id, reply.created_at);
+      return data.map((r) => ({ ...r, latestReply: latest.get(r.id) ?? "" }));
     },
   });
-  return <section className="mt-14 border-t border-border pt-8">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl">{admin ? "Dossiers collectionneurs" : "Mes demandes"}</h2><Button variant="ghost" onClick={() => query.refetch()} disabled={query.isFetching}>Actualiser</Button></div>
+  const items = query.data ?? [];
+  const answered = items.filter((r) => r.latestReply).length;
+  const visible = items.filter((r) => (filter === "all" || (filter === "answered" ? !!r.latestReply : !r.latestReply)) && matchesMessageSearch(search, [r.id, r.full_name, r.email, r.title, serviceLabels[r.kind as keyof typeof serviceLabels] ?? r.kind]));
+  return <section id="mes-demandes" className="mt-14 scroll-mt-24 border-t border-border pt-8">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl">{admin ? "Dossiers collectionneurs" : "Mes demandes"}</h2><Button variant="ghost" onClick={() => query.refetch()} disabled={query.isFetching}><RefreshCw className={query.isFetching ? "motion-safe:animate-spin" : ""} />Actualiser</Button></div>
+    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"><span>{items.length} dossier(s)</span><span className="flex items-center gap-2"><Clock className="size-4" />{items.length - answered} en attente de réponse</span><span className="flex items-center gap-2"><MessageSquare className="size-4" />{answered} avec réponse</span></div>
+    <div className="mt-5 flex flex-wrap gap-3"><label className="relative min-w-0 flex-1 basis-64"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input aria-label="Rechercher un dossier" placeholder={admin ? "Nom, e-mail, œuvre ou référence…" : "Démarche, œuvre ou référence…"} value={search} onChange={(e) => setSearch(e.target.value)} className="bg-card pl-9" /></label><select aria-label="Filtrer les dossiers" value={filter} onChange={(e) => setFilter(e.target.value)} className="h-9 max-w-full rounded-md border border-input bg-card px-3 text-sm"><option value="all">Tous les dossiers</option><option value="waiting">En attente de réponse</option><option value="answered">Avec réponse ICOM</option></select></div>
     {query.isPending && <p className="py-6 text-muted-foreground">Chargement des dossiers…</p>}
     {query.isError && <p role="alert" className="py-6 text-destructive">Impossible de charger les dossiers. Réessayez.</p>}
     {query.data?.length === 0 && <p className="py-6 text-muted-foreground">Aucune demande déposée.</p>}
-    <div className="mt-5 space-y-4">{query.data?.map((request) => <RequestItem key={request.id} request={request} admin={admin} />)}</div>
+    {!query.isPending && !query.isError && items.length > 0 && !visible.length && <p className="py-6 text-muted-foreground">Aucun dossier ne correspond à cette recherche.</p>}
+    <div className="mt-5 space-y-4">{visible.map((request) => <RequestItem key={request.id} request={request} admin={admin} onReply={() => query.refetch()} />)}</div>
   </section>;
 }
 
-function RequestItem({ request: r, admin }: { request: Tables<"collector_requests">; admin: boolean }) {
+function RequestItem({ request: r, admin, onReply }: { request: Tables<"collector_requests"> & { latestReply: string }; admin: boolean; onReply: () => unknown }) {
   const kind = r.kind as keyof typeof serviceLabels;
   const category = r.category as keyof typeof categoryLabels;
   return <details className="rounded-sm border border-border bg-card p-5">
-    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")}</span></summary>
+    <summary className="cursor-pointer break-words"><span className="font-medium">{serviceLabels[kind] ?? r.kind}{r.title ? ` · ${r.title}` : ""}</span><span className="mt-2 block text-sm text-muted-foreground">{admin ? `${r.full_name} · ` : ""}{new Date(r.created_at).toLocaleDateString("fr-FR")}</span><span className={`mt-2 inline-flex items-center gap-2 text-sm ${r.latestReply ? "text-success" : "text-primary"}`}>{r.latestReply ? <MessageSquare className="size-4" /> : <Clock className="size-4" />}{r.latestReply ? "Réponse ICOM disponible" : "En attente de réponse"}</span></summary>
     <div className="mt-5 border-t border-border pt-4">
       <p className="break-all text-xs text-muted-foreground">Dossier {r.id}</p>
+      {!r.latestReply && <p className="mt-3 text-sm text-muted-foreground">Réponse attendue au plus tard le {responseDeadline(r.created_at).toLocaleString("fr-FR")}. {Date.now() > responseDeadline(r.created_at).getTime() && "Le délai annoncé est dépassé ; votre dossier reste en attente de réponse."}</p>}
       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         {[["Demandeur", r.full_name], ["E-mail", r.email], ["Téléphone", r.phone], ["Adresse", r.address], ["Catégorie", categoryLabels[category]], ["Matériaux", r.material], ["Dimensions", r.dimensions], ["Époque", r.era], ["Provenance", r.provenance], ["Description", r.description]].filter(([, value]) => value).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd></div>)}
       </dl>
       <div className="mt-5 flex flex-wrap gap-3">{r.payment_ref && <p className="w-full break-all text-xs text-muted-foreground">Paiement {r.payment_ref}</p>}{r.image_path && <PrivateFile path={r.image_path} label="Photo" image />}{r.document_path && <PrivateFile path={r.document_path} label="Justificatif" />}</div>
-      <Replies requestId={r.id} admin={admin} />
+      <Replies requestId={r.id} admin={admin} onReply={onReply} />
     </div>
   </details>;
 }
 
-function Replies({ requestId, admin }: { requestId: string; admin: boolean }) {
+function Replies({ requestId, admin, onReply }: { requestId: string; admin: boolean; onReply: () => unknown }) {
   const [body, setBody] = useState("");
   const [link, setLink] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const q = useQuery({ queryKey: ["request-replies", requestId], queryFn: async () => {
     const { data, error } = await supabase.from("request_replies").select("id,body,payment_url,created_at").eq("request_id", requestId).order("created_at");
     if (error) throw error; return data;
   } });
   const send = async () => {
+    if (busy) return;
     const parsed = replySchema.safeParse({ body, payment_url: link.trim() });
     if (!parsed.success) return setErr(parsed.error.issues[0]?.message ?? "Vérifiez la réponse.");
-    setBusy(true); setErr("");
-    const { error } = await supabase.from("request_replies").insert({ request_id: requestId, ...parsed.data });
-    setBusy(false);
-    if (error) return setErr("La réponse n’a pas été envoyée. Réessayez.");
-    setBody(""); setLink(""); q.refetch();
+    setBusy(true); setErr(""); setSent(false);
+    try {
+      const { error } = await supabase.from("request_replies").insert({ request_id: requestId, ...parsed.data });
+      if (error) throw error;
+      setBody(""); setLink(""); setSent(true); await q.refetch(); onReply();
+    } catch { setErr("La réponse n’a pas été enregistrée. Votre texte est conservé ; réessayez."); }
+    finally { setBusy(false); }
   };
   return <div className="mt-6 border-t border-border pt-4">
     <h3 className="font-display text-xl">Messages d’ICOM</h3>
+    {q.isPending && <p className="mt-2 text-sm text-muted-foreground">Chargement des messages…</p>}
+    {q.isError && <div role="alert" className="mt-2 text-sm text-destructive">Impossible de charger les messages.<Button variant="ghost" size="sm" onClick={() => q.refetch()}>Réessayer</Button></div>}
     {q.data?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{admin ? "Aucune réponse envoyée." : "Votre dossier est en cours d’examen. Réponse sous 72 h."}</p>}
     <div className="mt-3 space-y-3">{q.data?.map((m) => <div key={m.id} className="border-l-2 border-primary pl-4 text-sm"><p className="text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("fr-FR")}</p><p className="mt-1 whitespace-pre-wrap break-words">{m.body}</p>{m.payment_url && <Button asChild size="sm" className="mt-3"><a href={m.payment_url} target="_blank" rel="noopener noreferrer"><CreditCard />Payer en ligne</a></Button>}</div>)}</div>
-    {admin && <div className="mt-4 grid gap-3"><Textarea maxLength={5000} placeholder="Réponse au demandeur (frais, pièces manquantes, décision…)" value={body} onChange={(e) => setBody(e.target.value)} className="bg-background" /><Input type="url" placeholder="Lien de paiement sécurisé (facultatif, https://…)" value={link} onChange={(e) => setLink(e.target.value)} className="bg-background" />{err && <p role="alert" className="text-sm text-destructive">{err}</p>}<div><Button disabled={busy} onClick={send}>{busy ? "Envoi…" : "Envoyer la réponse"}</Button></div></div>}
+    {admin && <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); void send(); }}><label className="grid gap-2 text-sm">Réponse au demandeur<Textarea required minLength={2} maxLength={5000} placeholder="Frais, pièces manquantes, décision…" value={body} onChange={(e) => { setBody(e.target.value); setSent(false); }} className="bg-background" /></label><label className="grid gap-2 text-sm">Lien de paiement HTTPS (facultatif)<Input type="url" placeholder="https://…" value={link} onChange={(e) => { setLink(e.target.value); setSent(false); }} className="bg-background" /></label>{err && <p role="alert" className="text-sm text-destructive">{err}</p>}{sent && <p role="status" className="text-sm text-success">Réponse enregistrée dans l’espace du demandeur. Aucun e-mail automatique envoyé.</p>}<div><Button type="submit" disabled={busy}><Send />{busy ? "Enregistrement…" : "Envoyer la réponse"}</Button></div></form>}
   </div>;
 }
 

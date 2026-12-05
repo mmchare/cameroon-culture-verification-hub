@@ -24,18 +24,21 @@ function Contact() {
   const [sent, setSent] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const parsed = contactSchema.safeParse(form);
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Vérifiez le formulaire.");
     setBusy(true); setError("");
-    const { error: insertError } = await supabase.from("contact_messages").insert(parsed.data);
-    setBusy(false);
-    if (insertError) return setError("Le message n’a pas pu être envoyé. Réessayez.");
-    setSent(true); setForm(empty);
+    try {
+      const { error: insertError } = await supabase.from("contact_messages").insert(parsed.data);
+      if (insertError) throw insertError;
+      setSent(true); setForm(empty);
+    } catch { setError("Le message n’a pas pu être enregistré. Vos informations sont conservées ; réessayez."); }
+    finally { setBusy(false); }
   };
   return <Shell>
-    <PageHero eyebrow="Contact" title="Écrivez-nous" intro="Une question sur un musée, une œuvre, une vérification ou une démarche ? Notre équipe vous répond par e-mail." />
+    <PageHero eyebrow="Contact" title="Écrivez-nous" intro="Une question sur un musée, une œuvre, une vérification ou une démarche ? Adressez votre message à ICOM UNESCO Cameroun." />
     <div className="mx-auto max-w-3xl px-5 py-14">
-      {sent ? <div role="status"><Check className="size-10 text-success" /><h2 className="mt-4 font-display text-4xl">Message envoyé</h2><p className="mt-3 text-muted-foreground">Merci. Votre message a bien été transmis à ICOM UNESCO Cameroun.</p><Button variant="outline" className="mt-6" onClick={() => setSent(false)}>Écrire un autre message</Button></div> :
+      {sent ? <div role="status"><Check className="size-10 text-success" /><h2 className="mt-4 font-display text-4xl">Message enregistré</h2><p className="mt-3 text-muted-foreground">Merci. Votre message est disponible pour l’équipe ICOM UNESCO Cameroun. Aucun e-mail automatique n’a été envoyé.</p><Button variant="outline" className="mt-6" onClick={() => setSent(false)}>Écrire un autre message</Button></div> :
       <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
         {([["full_name", "Nom complet", "text", 150], ["email", "Adresse e-mail", "email", 255]] as const).map(([k, label, type, max]) => <label key={k} className="space-y-2 text-sm"><span>{label} *</span><Input required type={type} maxLength={max} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="h-11 bg-card" /></label>)}
         <label className="space-y-2 text-sm sm:col-span-2"><span>Sujet *</span><Input required maxLength={200} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className="h-11 bg-card" /></label>
