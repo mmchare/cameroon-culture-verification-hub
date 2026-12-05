@@ -9,6 +9,7 @@ const nav = [
   { to: "/verification", label: "Vérification" },
   { to: "/actualites", label: "Actualités" },
   { to: "/demarches", label: "Collectionneurs" },
+  { to: "/a-propos", label: "À propos" },
   { to: "/contact", label: "Contact" },
   { to: "/admin", label: "Administration" },
 ] as const;
@@ -23,15 +24,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="font-display text-2xl font-semibold tracking-wide text-primary">ICOM</span>
             <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">UNESCO · Cameroun</span>
           </Link>
-          <nav className="hidden gap-6 lg:flex">
+          <nav className="hidden gap-4 xl:flex">
             {nav.map((n) => (
               <Link key={n.to} to={n.to} className="text-sm tracking-wide text-foreground/80 hover:text-primary" activeProps={{ className: "text-primary" }}>{n.label}</Link>
             ))}
           </nav>
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X /> : <Menu />}</Button>
+          <Button variant="ghost" size="icon" className="xl:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X /> : <Menu />}</Button>
         </div>
         {open && (
-          <nav className="flex flex-col gap-4 border-t border-border px-5 py-5 lg:hidden">
+          <nav className="flex max-h-[calc(100dvh-80px)] flex-col gap-4 overflow-y-auto border-t border-border px-5 py-5 xl:hidden">
             {nav.map((n) => <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="font-display text-xl">{n.label}</Link>)}
           </nav>
         )}

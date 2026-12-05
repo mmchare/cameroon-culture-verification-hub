@@ -20,3 +20,7 @@
 - [x] Recherche de mots-clés et contenus utiles sur les pages existantes.
 - [x] Métadonnées par page, données structurées et sitemap excluant les espaces privés.
 - [x] Vérification des pages rendues et du sitemap.
+
+# À propos
+- [x] Page publique de présentation, engagements et lien de contact, accessible depuis le menu et le pied de page.
+- [ ] Noms, fonctions et portraits des représentants — attend les informations et autorisations fournies par l’utilisateur.
