@@ -4,10 +4,11 @@ import { Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { images } from "@/data/site";
 import { pageHead } from "@/lib/seo";
+import { InstitutionalPeople } from "@/components/InstitutionalPeople";
 
 export const Route = createFileRoute("/a-propos")({
   staticData: { sitemap: true },
-  head: () => pageHead("/a-propos", "À propos et représentants — ICOM UNESCO Cameroun", "Découvrez la démarche du portail ICOM UNESCO Cameroun : transmission du patrimoine, documentation des œuvres, musées et présentation des représentants.", { type: "AboutPage" }),
+  head: () => pageHead("/a-propos", "À propos et responsables institutionnels — ICOM UNESCO Cameroun", "Découvrez la démarche du portail et un annuaire sourcé des responsables de l’ICOM et de l’UNESCO au Cameroun et à l’international, distinct de l’équipe du site.", { type: "AboutPage" }),
   component: About,
 });
 
@@ -38,9 +39,7 @@ function About() {
       </div>
     </section>
 
-    <section className="mx-auto max-w-7xl px-5 py-14 md:py-20">
-      <div className="grid gap-8 md:grid-cols-[1fr_2fr]"><div><p className="text-xs uppercase tracking-widest text-primary">Les femmes et les hommes</p><h2 className="mt-3 font-display text-4xl">Nos représentants</h2></div><div className="border-l-2 border-primary pl-6"><p className="font-display text-2xl">Une présentation officielle à venir</p><p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">La composition de l’équipe, les noms des représentants, leurs fonctions et leurs portraits seront présentés après validation des informations et des autorisations de publication.</p></div></div>
-    </section>
+    <InstitutionalPeople />
 
     <section className="border-t border-border">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2">

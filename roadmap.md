@@ -23,4 +23,4 @@
 
 # À propos
 - [x] Page publique de présentation, engagements et lien de contact, accessible depuis le menu et le pied de page.
-- [ ] Noms, fonctions et portraits des représentants — attend les informations et autorisations fournies par l’utilisateur.
+- [x] Annuaire sourcé de 25 responsables : Cameroun et Afrique centrale, directions internationales et conseil ICOM annoncé pour 2025–2028 ; aucune affiliation au portail revendiquée.

@@ -41,3 +41,4 @@ use the editor.
 - The sitemap derives public URLs from required route staticData.sitemap decisions; private account, admin, auth and checkout pages are excluded. Why: new public pages stay discoverable without exposing confidential workflows.
 - Request inbox indicators derive from persisted request replies, not payment status; browser queries retain owner/admin policies. Why: a reply or a payment link must not imply certification or a confirmed payment.
 - Institutional presentation lives in the public About leaf route using the shared Shell and SEO helper. Why: presentation stays independently navigable and discoverable without duplicating shared navigation.
+- Institutional directory records live in a browser-safe data module with official source URLs and dated role context, rendered separately from site membership. Why: published institutional positions do not establish endorsement or a role on this portal.
