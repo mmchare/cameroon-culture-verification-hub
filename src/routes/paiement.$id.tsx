@@ -40,7 +40,7 @@ function Paiement() {
   const [card, setCard] = useState({ name: "", number: "", exp: "", cvc: "" });
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const r = q.data;
-  const amount = r ? estimatePrice(r.kind as ServiceKind, (r.category || "") as never) : 0;
+  const amount = r ? r.kind === "other" ? r.amount_usd ?? 0 : estimatePrice(r.kind as Exclude<ServiceKind, "other">, (r.category || "") as never) : 0;
   const pay = async () => {
     setErr(""); setBusy(true);
     try { await checkout({ data: { id } }); setMode("test"); }
@@ -59,8 +59,9 @@ function Paiement() {
     {q.isPending ? <p className="mt-6 text-muted-foreground">Chargement…</p> : !r ? <p className="mt-6">Demande introuvable. <Link to="/collectionneur" className="text-primary">Retour à mes demandes</Link></p> : <>
       <h1 className="mt-3 font-display text-4xl">{serviceLabels[r.kind as ServiceKind]}</h1>
       {r.title && <p className="mt-2 text-muted-foreground">{r.title}</p>}
-      <div className="mt-6 flex items-baseline justify-between border-y border-border py-5"><span>Frais de dossier</span><span className="font-display text-3xl">{formatUsd(r.amount_usd ?? amount)}</span></div>
+      {r.kind !== "other" && <div className="mt-6 flex items-baseline justify-between border-y border-border py-5"><span>Frais de dossier</span><span className="font-display text-3xl">{formatUsd(r.amount_usd ?? amount)}</span></div>}
       {r.payment_status !== "unpaid" ? <div role="status" className="mt-8"><Check className="size-9 text-success" /><p className="mt-3 font-display text-2xl">{r.payment_status === "paid" ? "Paiement reçu" : "Paiement de test enregistré"}</p><p className="mt-2 break-all text-sm text-muted-foreground">Référence {r.payment_ref}</p>{r.payment_status === "test_paid" && <p className="mt-2 text-sm text-muted-foreground">Aucun argent réel n’a été débité.</p>}<Button asChild variant="outline" className="mt-6"><Link to="/collectionneur">Retour à mes demandes</Link></Button></div>
+      : r.kind === "other" ? <p className="mt-8 text-muted-foreground">Le montant d’une demande personnalisée est déterminé après examen. Aucun paiement ne peut être simulé depuis cette page.</p>
       : retour ? <p className="mt-8 text-muted-foreground">Confirmation du paiement en cours…</p>
       : mode === "choose" ? <div className="mt-8"><Button size="lg" onClick={pay} disabled={busy}><Smartphone />{busy ? "Ouverture…" : `Simuler le paiement de ${formatUsd(amount)}`}</Button><p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" />MTN MoMo, Orange Money ou carte fictive — aucun débit.</p></div>
       : <form onSubmit={payTest} className="mt-8 space-y-4">

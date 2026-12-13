@@ -27,6 +27,10 @@ describe("Demandes collectionneurs", () => {
   it("permet de demander une carte sans enregistrer une œuvre", () => {
     expect(requestSchema.safeParse(contact).success).toBe(true);
   });
+  it("permet de décrire un besoin personnalisé", () => {
+    expect(requestSchema.safeParse({ ...contact, kind: "other", title: "Enregistrer une collection", description: "Je souhaite obtenir un inventaire pour plusieurs objets anciens." }).success).toBe(true);
+    expect(requestSchema.safeParse({ ...contact, kind: "other" }).success).toBe(false);
+  });
   it("exige les caractéristiques de l’œuvre pour son enregistrement", () => {
     expect(requestSchema.safeParse({ ...contact, kind: "artwork" }).success).toBe(false);
     expect(requestSchema.safeParse({ ...contact, kind: "artwork", title: "Masque familial", category: "sculpture", material: "Bois", dimensions: "35 × 20 × 15 cm", era: "XXe siècle", provenance: "Transmis par ma famille en 2020.", description: "Masque sculpté avec une patine ancienne." }).success).toBe(true);

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-export const serviceLabels = { card: "Carte de collectionneur", artwork: "Enregistrement d’œuvre", ownership: "Titre de propriété" } as const;
+export const serviceLabels = { card: "Carte de collectionneur", artwork: "Enregistrement d’œuvre", ownership: "Titre de propriété", other: "Autres" } as const;
 export const categoryLabels = { sculpture: "Sculpture / masque", painting: "Peinture / dessin", textile: "Textile", ceramic: "Céramique", jewelry: "Bijou / objet de prestige", other: "Autre" } as const;
 export type ServiceKind = keyof typeof serviceLabels;
 export const requestSchema = z.object({
-  kind: z.enum(["card", "artwork", "ownership"]),
+  kind: z.enum(["card", "artwork", "ownership", "other"]),
   full_name: z.string().trim().min(2, "Indiquez votre nom complet.").max(150),
   email: z.email("Indiquez une adresse e-mail valide.").max(255),
   phone: z.string().trim().min(6, "Indiquez votre téléphone.").max(30).regex(/^[+0-9 ()-]+$/, "Numéro de téléphone invalide."),
@@ -18,6 +18,11 @@ export const requestSchema = z.object({
   description: z.string().trim().max(3000),
 }).superRefine((data, ctx) => {
   if (data.kind === "card") return;
+  if (data.kind === "other") {
+    if (data.title.length < 2) ctx.addIssue({ code: "custom", path: ["title"], message: "Indiquez le besoin que vous souhaitez faire traiter." });
+    if (data.description.length < 10) ctx.addIssue({ code: "custom", path: ["description"], message: "Décrivez votre besoin en quelques phrases." });
+    return;
+  }
   for (const [key, min] of [["title", 2], ["material", 2], ["dimensions", 1], ["era", 1], ["provenance", 10], ["description", 10]] as const) {
     if (data[key].length < min) ctx.addIssue({ code: "custom", path: [key], message: "Complétez les informations de l’œuvre et sa provenance." });
   }
@@ -26,10 +31,10 @@ export const requestSchema = z.object({
 export type RequestForm = z.infer<typeof requestSchema>;
 export const emptyRequest: RequestForm = { kind: "card", full_name: "", email: "", phone: "", address: "", title: "", category: "", material: "", dimensions: "", era: "", provenance: "", description: "" };
 
-export const basePrices: Record<ServiceKind, number> = { card: 50, artwork: 75, ownership: 150 };
+export const basePrices: Record<Exclude<ServiceKind, "other">, number> = { card: 50, artwork: 75, ownership: 150 };
 export const categorySurcharge: Record<keyof typeof categoryLabels, number> = { sculpture: 25, painting: 25, textile: 15, ceramic: 15, jewelry: 40, other: 0 };
 /** Frais de dossier indicatifs en USD, sans lien avec la valeur marchande de l'œuvre. */
-export function estimatePrice(kind: ServiceKind, category: RequestForm["category"]): number {
+export function estimatePrice(kind: Exclude<ServiceKind, "other">, category: RequestForm["category"]): number {
   return basePrices[kind] + (kind !== "card" && category ? categorySurcharge[category] : 0);
 }
 export const formatUsd = (n: number) => `${n} USD`;
