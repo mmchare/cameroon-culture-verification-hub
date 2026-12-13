@@ -4,6 +4,7 @@ export const serviceLabels = { card: "Carte de collectionneur", artwork: "Enregi
 export const categoryLabels = { sculpture: "Sculpture / masque", painting: "Peinture / dessin", textile: "Textile", ceramic: "Céramique", jewelry: "Bijou / objet de prestige", other: "Autre" } as const;
 export const collectorCardTypes = ["A", "B", "C", "D", "Gold", "Classique"] as const;
 export const openingFee = { amount: 300, currency: "EUR" } as const;
+export const openingFeePaymentUrl = "https://link.saspay.me/eakvyp197hc";
 export type ServiceKind = keyof typeof serviceLabels;
 export const requestSchema = z.object({
   kind: z.enum(["card", "artwork", "ownership", "other"]),

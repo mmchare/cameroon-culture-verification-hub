@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { replySchema } from "@/lib/contact";
 import { supabase } from "@/integrations/supabase/client";
-import { serviceLabels, categoryLabels } from "@/lib/collector";
+import { openingFeePaymentUrl, serviceLabels, categoryLabels } from "@/lib/collector";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
 import { matchesMessageSearch, responseDeadline } from "@/lib/request-tracking";
@@ -57,6 +57,7 @@ function RequestItem({ request: r, admin, onReply }: { request: Tables<"collecto
     <div className="mt-5 border-t border-border pt-4">
       <p className="break-all text-xs text-muted-foreground">Dossier {r.id}</p>
       {feeRequired && <p className="mt-3 text-sm text-muted-foreground">Frais d’ouverture : {r.opening_fee_amount} {r.opening_fee_currency}{r.payment_status === "unpaid" ? " · En attente de paiement avant examen." : ""}</p>}
+      {!admin && feeRequired && r.payment_status === "unpaid" && <div className="mt-4"><Button asChild><a href={openingFeePaymentUrl} target="_blank" rel="noopener noreferrer"><CreditCard />Régler les frais d’ouverture · {r.opening_fee_amount} {r.opening_fee_currency}</a></Button><p className="mt-2 text-sm text-muted-foreground">Le paiement doit être vérifié par l’équipe ; le statut ne se met pas à jour automatiquement.</p></div>}
       {!r.latestReply && (!feeRequired || r.payment_status !== "unpaid") && <p className="mt-3 text-sm text-muted-foreground">Réponse attendue au plus tard le {responseDeadline(r.paid_at ?? r.created_at).toLocaleString("fr-FR")}. {Date.now() > responseDeadline(r.paid_at ?? r.created_at).getTime() && "Le délai annoncé est dépassé ; votre dossier reste en attente de réponse."}</p>}
       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         {details.filter(([, value]) => value !== null && value !== "").map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd></div>)}
