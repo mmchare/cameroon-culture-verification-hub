@@ -53,7 +53,7 @@ export function AdminDocuments({ userId }: { userId: string }) {
 
   return <section className="mt-14">
     <h2 className="font-display text-3xl">Fiches documentaires</h2>
-    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Déposez une photo ou un PDF : l’IA intégrée propose une description à relire. Le public ne voit la fiche qu’après publication, via son identifiant.</p>
+    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Déposez une photo ou un PDF : l’IA intégrée propose une description à relire. Après la mise à jour SQL, la base attribue automatiquement une référence au format UNESCO-ICOM-CM-AAAA-00001. Le public ne voit la fiche qu’après publication.</p>
     <form onSubmit={create} className="mt-6 grid gap-4 border border-border bg-card p-5 md:grid-cols-2">
       <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photo ou document *</span><Input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-3 h-auto py-3" onChange={(e) => { const f = e.target.files?.[0] ?? null; setErr(documentFileError(f) ?? ""); setFile(f); }} /><span className="mt-2 block text-xs text-muted-foreground">JPG, PNG, WebP ou PDF · 10 Mo maximum</span></label>
       <label className="block text-sm"><span>Informations complémentaires pour l’IA</span><Textarea maxLength={6000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Origine, ethnie, matériaux, historique connu…" className="mt-3 min-h-24" /></label>

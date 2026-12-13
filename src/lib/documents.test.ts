@@ -15,5 +15,6 @@ describe("Fiches documentaires", () => {
   });
   it("retrouve un identifiant saisi en minuscules ou avec des espaces", () => {
     expect(normalizeRef("  icom-doc-ab12 ")).toBe("ICOM-DOC-AB12");
+    expect(normalizeRef(" unesco-icom-cm-2026-00128 ")).toBe("UNESCO-ICOM-CM-2026-00128");
   });
 });
