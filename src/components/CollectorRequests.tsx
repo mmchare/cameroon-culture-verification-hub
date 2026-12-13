@@ -63,17 +63,18 @@ function RequestItem({ request: r, admin, onReply }: { request: Tables<"collecto
         {details.filter(([, value]) => value !== null && value !== "").map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd></div>)}
       </dl>
       <div className="mt-5 flex flex-wrap gap-3">{r.payment_ref && <p className="w-full break-all text-xs text-muted-foreground">Paiement {r.payment_ref}</p>}{r.identity_photo_path && <PrivateFile path={r.identity_photo_path} label="Photo d’identité" image />}{r.image_path && <PrivateFile path={r.image_path} label="Photo de l’œuvre" image />}{r.document_path && <PrivateFile path={r.document_path} label="Justificatif" />}</div>
-      <Replies requestId={r.id} admin={admin} onReply={onReply} />
+      <Replies requestId={r.id} email={r.email} admin={admin} onReply={onReply} />
     </div>
   </details>;
 }
 
-function Replies({ requestId, admin, onReply }: { requestId: string; admin: boolean; onReply: () => unknown }) {
+function Replies({ requestId, email, admin, onReply }: { requestId: string; email: string; admin: boolean; onReply: () => unknown }) {
   const [body, setBody] = useState("");
   const [link, setLink] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [emailHref, setEmailHref] = useState("");
   const q = useQuery({ queryKey: ["request-replies", requestId], queryFn: async () => {
     const { data, error } = await supabase.from("request_replies").select("id,body,payment_url,created_at").eq("request_id", requestId).order("created_at");
     if (error) throw error; return data;
@@ -86,6 +87,8 @@ function Replies({ requestId, admin, onReply }: { requestId: string; admin: bool
     try {
       const { error } = await supabase.from("request_replies").insert({ request_id: requestId, ...parsed.data });
       if (error) throw error;
+      const emailBody = [parsed.data.body, parsed.data.payment_url && `Lien de paiement : ${parsed.data.payment_url}`].filter(Boolean).join("\n\n");
+      setEmailHref(`mailto:${email}?subject=${encodeURIComponent(`Suite à votre dossier ${requestId}`)}&body=${encodeURIComponent(emailBody)}`);
       setBody(""); setLink(""); setSent(true); await q.refetch(); onReply();
     } catch { setErr("La réponse n’a pas été enregistrée. Votre texte est conservé ; réessayez."); }
     finally { setBusy(false); }
@@ -96,7 +99,7 @@ function Replies({ requestId, admin, onReply }: { requestId: string; admin: bool
     {q.isError && <div role="alert" className="mt-2 text-sm text-destructive">Impossible de charger les messages.<Button variant="ghost" size="sm" onClick={() => q.refetch()}>Réessayer</Button></div>}
     {q.data?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{admin ? "Aucune réponse envoyée." : "Le lien de paiement des frais d’ouverture apparaîtra ici. L’examen commence après confirmation du paiement."}</p>}
     <div className="mt-3 space-y-3">{q.data?.map((m) => <div key={m.id} className="border-l-2 border-primary pl-4 text-sm"><p className="text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("fr-FR")}</p><p className="mt-1 whitespace-pre-wrap break-words">{m.body}</p>{m.payment_url && <Button asChild size="sm" className="mt-3"><a href={m.payment_url} target="_blank" rel="noopener noreferrer"><CreditCard />Payer en ligne</a></Button>}</div>)}</div>
-    {admin && <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); void send(); }}><label className="grid gap-2 text-sm">Réponse au demandeur<Textarea required minLength={2} maxLength={5000} placeholder="Informations complémentaires ou confirmation de paiement…" value={body} onChange={(e) => { setBody(e.target.value); setSent(false); }} className="bg-background" /></label><label className="grid gap-2 text-sm">Lien de paiement HTTPS (facultatif)<Input type="url" placeholder="Lien pour régler les frais fixes de 300 EUR" value={link} onChange={(e) => { setLink(e.target.value); setSent(false); }} className="bg-background" /></label>{err && <p role="alert" className="text-sm text-destructive">{err}</p>}{sent && <p role="status" className="text-sm text-success">Réponse enregistrée dans l’espace du demandeur. Aucun e-mail automatique envoyé.</p>}<div><Button type="submit" disabled={busy}><Send />{busy ? "Enregistrement…" : "Envoyer la réponse"}</Button></div></form>}
+    {admin && <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); void send(); }}><label className="grid gap-2 text-sm">Réponse au demandeur<Textarea required minLength={2} maxLength={5000} placeholder="Indiquez si le dossier est conforme et, si oui, le montant final à régler pour le finaliser…" value={body} onChange={(e) => { setBody(e.target.value); setSent(false); }} className="bg-background" /></label><label className="grid gap-2 text-sm">Lien de paiement HTTPS (facultatif)<Input type="url" placeholder="Lien pour régler les frais de finalisation (distincts des 300 EUR)" value={link} onChange={(e) => { setLink(e.target.value); setSent(false); }} className="bg-background" /></label>{err && <p role="alert" className="text-sm text-destructive">{err}</p>}{sent && <><p role="status" className="text-sm text-success">Réponse enregistrée dans l’espace du demandeur. Préparez aussi l’e-mail et envoyez-le depuis votre messagerie.</p><Button asChild variant="outline"><a href={emailHref}><Send />Préparer l’e-mail au demandeur</a></Button></>}<div><Button type="submit" disabled={busy}><Send />{busy ? "Enregistrement…" : "Envoyer la réponse"}</Button></div></form>}
   </div>;
 }
 
