@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+export const whatsappPhone = "+237 689 548 096";
+export const whatsappUrl = `https://wa.me/${whatsappPhone.replace(/\D/g, "")}?text=${encodeURIComponent("Bonjour, j’ai besoin d’informations sur vos services.")}`;
+
 export const contactSchema = z.object({
   full_name: z.string().trim().min(2, "Indiquez votre nom.").max(150),
   email: z.email("Indiquez une adresse e-mail valide.").max(255),
