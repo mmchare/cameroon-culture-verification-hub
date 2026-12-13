@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/collectionneur")({
   staticData: { sitemap: false },
-  head: () => pageHead("/collectionneur", "Espace personnel collectionneur — ICOM Cameroun", "Accédez à vos demandes de carte de collectionneur, d’enregistrement d’œuvre et de titre de propriété, ainsi qu’au suivi de vos dossiers privés.", { noindex: true }),
+  head: () => pageHead("/collectionneur", "Espace personnel collectionneur — ICOM UNESCO Cameroun", "Accédez à vos demandes de carte de collectionneur, d’enregistrement d’œuvre et de titre de propriété, ainsi qu’au suivi de vos dossiers privés.", { noindex: true }),
   component: Collectionneur,
 });
 

@@ -5,7 +5,7 @@ import { news } from "@/data/site";
 
 export const Route = createFileRoute("/actualites")({
   staticData: { sitemap: true },
-  head: () => pageHead("/actualites", "Actualités des musées et du patrimoine camerounais — ICOM", "Parcourez les sujets du patrimoine culturel camerounais : musées, documentation, conservation et restitution. Contenus de démonstration à confirmer.", { type: "CollectionPage" }),
+  head: () => pageHead("/actualites", "Actualités des musées et du patrimoine camerounais — ICOM UNESCO Cameroun", "Parcourez les sujets du patrimoine culturel camerounais : musées, documentation, conservation et restitution. Contenus de démonstration à confirmer.", { type: "CollectionPage" }),
   component: () => (
     <Shell>
       <PageHero eyebrow="Actualités" title="La vie du patrimoine" intro="Événements, restitutions, formations et protection des biens culturels." />

@@ -7,7 +7,7 @@ import { museums, museumSlug } from "@/data/site";
 
 export const Route = createFileRoute("/musees/")({
   staticData: { sitemap: true },
-  head: () => pageHead("/musees", "Musées du Cameroun : Yaoundé, Douala, Foumban — ICOM", "Trouvez un musée au Cameroun par ville ou région : Musée national à Yaoundé, musée royal de Foumban, Musée des Civilisations à Dschang et Douala.", { type: "CollectionPage" }),
+  head: () => pageHead("/musees", "Musées du Cameroun : Yaoundé, Douala, Foumban — ICOM UNESCO Cameroun", "Trouvez un musée au Cameroun par ville ou région : Musée national à Yaoundé, musée royal de Foumban, Musée des Civilisations à Dschang et Douala.", { type: "CollectionPage" }),
   component: Musees,
 });
 

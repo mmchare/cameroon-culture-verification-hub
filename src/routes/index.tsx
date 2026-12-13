@@ -1,12 +1,12 @@
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ClipboardPlus, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { artworks, images, museums, news } from "@/data/site";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => pageHead("/", "Musées et patrimoine culturel du Cameroun — ICOM UNESCO", "Explorez les musées du Cameroun, les arts bamiléké, bamoun et sao. Consultez les fiches documentaires et vérifiez un certificat par référence."),
+  head: () => pageHead("/", "Musées et patrimoine culturel du Cameroun — ICOM UNESCO Cameroun", "Explorez les musées du Cameroun, les arts bamiléké, bamoun et sao. Consultez les fiches documentaires et vérifiez un certificat par référence."),
   component: Index,
 });
 
@@ -17,12 +17,13 @@ function Index() {
         <img src={images.hall} alt="Salle d'exposition" className="absolute inset-0 h-full w-full object-cover opacity-60 animate-[slowzoom_20s_ease-out_forwards]" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-20">
-          <p className="text-xs uppercase tracking-[0.35em] text-gold">Conseil international des musées · Cameroun</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-gold">ICOM UNESCO Cameroun · Musées et patrimoine</p>
           <h1 className="mt-5 max-w-4xl font-display text-5xl leading-[1.05] md:text-7xl">Le patrimoine camerounais, <em className="text-gold">gardé vivant.</em></h1>
           <p className="mt-6 max-w-xl text-lg opacity-80">Explorez les musées du pays, contemplez les œuvres majeures et vérifiez l'authenticité des documents patrimoniaux.</p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Link to="/galerie" className="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-medium text-ink hover:opacity-90">Entrer dans la galerie <ArrowRight className="h-4 w-4" /></Link>
             <Link to="/verification" className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/30 px-7 py-3 text-sm hover:bg-ink-foreground/10"><ShieldCheck className="h-4 w-4" /> Vérifier un certificat</Link>
+            <Link to="/collectionneur" className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/30 px-7 py-3 text-sm hover:bg-ink-foreground/10"><ClipboardPlus className="h-4 w-4" /> Demander une carte ou enregistrer un objet</Link>
           </div>
         </div>
       </section>

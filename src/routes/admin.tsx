@@ -13,7 +13,7 @@ type Cert = { ref: string; holder: string; object: string; issued: string; statu
 export const Route = createFileRoute("/admin")({
   ssr: false,
   staticData: { sitemap: false },
-  head: () => pageHead("/admin", "Administration des documents — ICOM Cameroun", "Espace réservé à la gestion et à la publication des fiches documentaires et des certificats.", { noindex: true }),
+  head: () => pageHead("/admin", "Administration des documents — ICOM UNESCO Cameroun", "Espace réservé à la gestion et à la publication des fiches documentaires et des certificats.", { noindex: true }),
   component: Admin,
 });
 

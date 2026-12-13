@@ -7,7 +7,7 @@ import { artworks } from "@/data/site";
 
 export const Route = createFileRoute("/galerie")({
   staticData: { sitemap: true },
-  head: () => pageHead("/galerie", "Art camerounais : masques bamiléké et art bamoun — ICOM", "Explorez une galerie illustrative d’art camerounais : masque bamiléké, trône perlé bamoun et terre cuite sao, avec notices et vue en plein écran.", { type: "CollectionPage" }),
+  head: () => pageHead("/galerie", "Art camerounais : masques bamiléké et art bamoun — ICOM UNESCO Cameroun", "Explorez une galerie illustrative d’art camerounais : masque bamiléké, trône perlé bamoun et terre cuite sao, avec notices et vue en plein écran.", { type: "CollectionPage" }),
   component: Galerie,
 });
 

@@ -11,7 +11,7 @@ type Certificate = { ref: string; holder: string; object: string; issued: string
 
 export const Route = createFileRoute("/verification")({
   staticData: { sitemap: true },
-  head: () => pageHead("/verification", "Vérification de certificat et document d’art — ICOM Cameroun", "Recherchez une référence de certificat ou une fiche d’œuvre publiée : description, photo ou PDF et avis de réserve, sans accès aux dossiers privés."),
+  head: () => pageHead("/verification", "Vérification de certificat et document d’art — ICOM UNESCO Cameroun", "Recherchez une référence de certificat ou une fiche d’œuvre publiée : description, photo ou PDF et avis de réserve, sans accès aux dossiers privés."),
   component: Verification,
 });
 

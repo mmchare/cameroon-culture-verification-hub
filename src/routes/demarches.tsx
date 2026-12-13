@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/demarches")({
   staticData: { sitemap: true },
-  head: () => pageHead("/demarches", "Carte de collectionneur et enregistrement d’œuvre — ICOM", "Préparez une demande de carte de collectionneur, d’enregistrement d’œuvre ou de titre de propriété au Cameroun : pièces privées et examen administratif."),
+  head: () => pageHead("/demarches", "Carte de collectionneur et enregistrement d’œuvre — ICOM UNESCO Cameroun", "Préparez une demande de carte de collectionneur, d’enregistrement d’œuvre ou de titre de propriété au Cameroun : pièces privées et examen administratif."),
   component: Demarches,
 });
 function Demarches() {

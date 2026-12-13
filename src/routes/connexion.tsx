@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/connexion")({
   validateSearch: (search: Record<string, unknown>): { next: "collectionneur" | "admin" } => ({ next: search["next"] === "collectionneur" ? "collectionneur" : "admin" }),
   staticData: { sitemap: false },
-  head: () => pageHead("/connexion", "Connexion à votre compte — ICOM Cameroun", "Connectez-vous ou créez un compte pour vos démarches de collectionneur. L’administration reste réservée aux personnes autorisées.", { noindex: true }),
+  head: () => pageHead("/connexion", "Connexion à votre compte — ICOM UNESCO Cameroun", "Connectez-vous ou créez un compte pour vos démarches de collectionneur. L’administration reste réservée aux personnes autorisées.", { noindex: true }),
   component: Connexion,
 });
 

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/musees/$slug")({
     return { museum };
   },
   head: ({ params, loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Musée introuvable — ICOM Cameroun" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData) return { meta: [{ title: "Musée introuvable — ICOM UNESCO Cameroun" }, { name: "robots", content: "noindex" }] };
     const m = loaderData.museum;
     return pageHead(`/musees/${params.slug}`, `${m.name} à ${m.city} — Musée au Cameroun`, `${m.name}, musée ${m.type.toLowerCase()} à ${m.city}, région ${m.region} du Cameroun. ${m.desc}`, {
       type: "WebPage",

@@ -20,9 +20,13 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-          <Link to="/" className="flex items-baseline gap-2">
-            <span className="font-display text-2xl font-semibold tracking-wide text-primary">ICOM</span>
-            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">UNESCO · Cameroun</span>
+          <Link
+            to="/"
+            className="flex items-baseline gap-2"
+            aria-label="ICOM UNESCO Cameroun — accueil"
+          >
+            <span className="font-display text-2xl font-semibold tracking-wide text-primary">ICOM UNESCO</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Cameroun</span>
           </Link>
           <nav className="hidden gap-4 xl:flex">
             {nav.map((n) => (
@@ -41,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-3">
           <div>
-            <p className="font-display text-3xl text-gold">ICOM Cameroun</p>
+            <p className="font-display text-3xl text-gold">ICOM UNESCO Cameroun</p>
             <p className="mt-3 text-sm opacity-70">Comité national du Conseil international des musées. Préserver, documenter et transmettre le patrimoine camerounais.</p>
           </div>
           <div className="text-sm opacity-80 space-y-2">
