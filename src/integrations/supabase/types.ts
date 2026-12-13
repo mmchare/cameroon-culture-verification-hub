@@ -47,20 +47,29 @@ export type Database = {
           address: string
           amount_usd: number | null
           category: string
+          collection_name: string
+          collection_origin: string
           created_at: string
           description: string
           dimensions: string
           document_path: string
           email: string
           era: string
+          estimated_currency: string | null
+          estimated_value: number | null
           full_name: string
           id: string
+          identity_photo_path: string
           image_path: string
           kind: string
           material: string
+          collector_card_type: string
+          opening_fee_amount: number | null
+          opening_fee_currency: string | null
           paid_at: string | null
           payment_ref: string
           payment_status: string
+          piece_count: number | null
           phone: string
           provenance: string
           status: string
@@ -72,20 +81,29 @@ export type Database = {
           address: string
           amount_usd?: number | null
           category?: string
+          collection_name?: string
+          collection_origin?: string
           created_at?: string
           description?: string
           dimensions?: string
           document_path?: string
           email: string
           era?: string
+          estimated_currency?: string | null
+          estimated_value?: number | null
           full_name: string
           id?: string
+          identity_photo_path?: string
           image_path?: string
           kind: string
           material?: string
+          collector_card_type?: string
+          opening_fee_amount?: number | null
+          opening_fee_currency?: string | null
           paid_at?: string | null
           payment_ref?: string
           payment_status?: string
+          piece_count?: number | null
           phone: string
           provenance?: string
           status?: string
@@ -96,20 +114,29 @@ export type Database = {
           address?: string
           amount_usd?: number | null
           category?: string
+          collection_name?: string
+          collection_origin?: string
           created_at?: string
           description?: string
           dimensions?: string
           document_path?: string
           email?: string
           era?: string
+          estimated_currency?: string | null
+          estimated_value?: number | null
           full_name?: string
           id?: string
+          identity_photo_path?: string
           image_path?: string
           kind?: string
           material?: string
+          collector_card_type?: string
+          opening_fee_amount?: number | null
+          opening_fee_currency?: string | null
           paid_at?: string | null
           payment_ref?: string
           payment_status?: string
+          piece_count?: number | null
           phone?: string
           provenance?: string
           status?: string

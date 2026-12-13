@@ -24,8 +24,11 @@ describe("Demandes collectionneurs", () => {
     expect(estimatePrice("artwork", "sculpture")).toBe(100);
     expect(estimatePrice("ownership", "jewelry")).toBe(190);
   });
-  it("permet de demander une carte sans enregistrer une œuvre", () => {
-    expect(requestSchema.safeParse(contact).success).toBe(true);
+  it("valide une demande de carte avec la collection et sa photo", () => {
+    const card = { ...contact, collector_card_type: "Gold", collection_name: "Collection familiale", piece_count: "12", collection_origin: "Transmise par mes parents.", estimated_value: "2500.50", estimated_currency: "EUR" };
+    expect(requestSchema.safeParse(card).success).toBe(true);
+    expect(requestSchema.safeParse({ ...card, collector_card_type: "Platinum" }).success).toBe(false);
+    expect(requestSchema.safeParse({ ...card, piece_count: "0" }).success).toBe(false);
   });
   it("permet de décrire un besoin personnalisé", () => {
     expect(requestSchema.safeParse({ ...contact, kind: "other", title: "Enregistrer une collection", description: "Je souhaite obtenir un inventaire pour plusieurs objets anciens." }).success).toBe(true);

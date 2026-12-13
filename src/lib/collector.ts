@@ -2,9 +2,17 @@ import { z } from "zod";
 
 export const serviceLabels = { card: "Carte de collectionneur", artwork: "Enregistrement d’œuvre", ownership: "Titre de propriété", other: "Autres" } as const;
 export const categoryLabels = { sculpture: "Sculpture / masque", painting: "Peinture / dessin", textile: "Textile", ceramic: "Céramique", jewelry: "Bijou / objet de prestige", other: "Autre" } as const;
+export const collectorCardTypes = ["A", "B", "C", "D", "Gold", "Classique"] as const;
+export const openingFee = { amount: 300, currency: "EUR" } as const;
 export type ServiceKind = keyof typeof serviceLabels;
 export const requestSchema = z.object({
   kind: z.enum(["card", "artwork", "ownership", "other"]),
+  collector_card_type: z.enum(["", ...collectorCardTypes]),
+  collection_name: z.string().trim().max(200),
+  piece_count: z.string().trim().max(7),
+  collection_origin: z.string().trim().max(2000),
+  estimated_value: z.string().trim().max(14),
+  estimated_currency: z.enum(["", "EUR", "USD"]),
   full_name: z.string().trim().min(2, "Indiquez votre nom complet.").max(150),
   email: z.email("Indiquez une adresse e-mail valide.").max(255),
   phone: z.string().trim().min(6, "Indiquez votre téléphone.").max(30).regex(/^[+0-9 ()-]+$/, "Numéro de téléphone invalide."),
@@ -17,7 +25,17 @@ export const requestSchema = z.object({
   provenance: z.string().trim().max(2000),
   description: z.string().trim().max(3000),
 }).superRefine((data, ctx) => {
-  if (data.kind === "card") return;
+  if (data.kind === "card") {
+    if (!data.collector_card_type) ctx.addIssue({ code: "custom", path: ["collector_card_type"], message: "Choisissez une catégorie de carte." });
+    if (data.collection_name.length < 2) ctx.addIssue({ code: "custom", path: ["collection_name"], message: "Indiquez le nom de votre collection." });
+    if (!/^[1-9]\d{0,6}$/.test(data.piece_count)) ctx.addIssue({ code: "custom", path: ["piece_count"], message: "Indiquez un nombre de pièces supérieur à zéro." });
+    if (data.collection_origin.length < 2) ctx.addIssue({ code: "custom", path: ["collection_origin"], message: "Indiquez l’origine de votre collection." });
+    if (!/^\d{1,11}(?:[.,]\d{1,2})?$/.test(data.estimated_value) || Number(data.estimated_value.replace(",", ".")) <= 0) {
+      ctx.addIssue({ code: "custom", path: ["estimated_value"], message: "Indiquez une valeur estimée supérieure à zéro." });
+    }
+    if (!data.estimated_currency) ctx.addIssue({ code: "custom", path: ["estimated_currency"], message: "Choisissez la devise de la valeur estimée." });
+    return;
+  }
   if (data.kind === "other") {
     if (data.title.length < 2) ctx.addIssue({ code: "custom", path: ["title"], message: "Indiquez le besoin que vous souhaitez faire traiter." });
     if (data.description.length < 10) ctx.addIssue({ code: "custom", path: ["description"], message: "Décrivez votre besoin en quelques phrases." });
@@ -29,7 +47,7 @@ export const requestSchema = z.object({
   if (!data.category) ctx.addIssue({ code: "custom", path: ["category"], message: "Choisissez la catégorie de l’œuvre." });
 });
 export type RequestForm = z.infer<typeof requestSchema>;
-export const emptyRequest: RequestForm = { kind: "card", full_name: "", email: "", phone: "", address: "", title: "", category: "", material: "", dimensions: "", era: "", provenance: "", description: "" };
+export const emptyRequest: RequestForm = { kind: "card", collector_card_type: "", collection_name: "", piece_count: "", collection_origin: "", estimated_value: "", estimated_currency: "", full_name: "", email: "", phone: "", address: "", title: "", category: "", material: "", dimensions: "", era: "", provenance: "", description: "" };
 
 export const basePrices: Record<Exclude<ServiceKind, "other">, number> = { card: 50, artwork: 75, ownership: 150 };
 export const categorySurcharge: Record<keyof typeof categoryLabels, number> = { sculpture: 25, painting: 25, textile: 15, ceramic: 15, jewelry: 40, other: 0 };

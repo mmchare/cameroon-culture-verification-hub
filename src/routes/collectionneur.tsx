@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CollectorForm } from "@/components/CollectorForm";
 import { CollectorRequests } from "@/components/CollectorRequests";
 import { supabase } from "@/integrations/supabase/client";
+import { openingFee } from "@/lib/collector";
 
 export const Route = createFileRoute("/collectionneur")({
   staticData: { sitemap: false },
@@ -28,7 +29,7 @@ function Collectionneur() {
       <div className="min-w-0">
         {user === undefined ? <p className="text-muted-foreground">Chargement de votre espace…</p> : !user ? <div className="py-5"><h2 className="font-display text-3xl">Vos démarches personnelles</h2><p className="mt-4 text-muted-foreground">Connectez-vous pour demander une carte de collectionneur, enregistrer une œuvre ou déposer une demande de titre de propriété.</p><Button asChild size="lg" className="mt-6"><Link to="/connexion" search={{ next: "collectionneur" }}>Se connecter ou créer un compte</Link></Button></div> : <><CollectorForm key={user.id} userId={user.id} email={user.email ?? ""} /><CollectorRequests userId={user.id} /></>}
       </div>
-      <aside className="border-t border-border pt-6 text-sm lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0"><ShieldCheck className="size-6 text-primary" /><h2 className="mt-4 font-display text-2xl">Votre dossier</h2><div className="mt-4 space-y-4 text-muted-foreground"><p>Les pièces jointes sont privées et accessibles à vous et à l’administration.</p><p>Les documents officiels restent soumis à l’examen du dossier. Le paiement ne vaut pas preuve de propriété ni expertise d’authenticité.</p><p className="border-t border-border pt-4">Les frais dépendent de chaque dossier. Après examen, vous recevez une réponse sous 72 h dans « Mes demandes » ; si un paiement est nécessaire, un lien de paiement sécurisé vous y est transmis.</p></div></aside>
+      <aside className="border-t border-border pt-6 text-sm lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0"><ShieldCheck className="size-6 text-primary" /><h2 className="mt-4 font-display text-2xl">Votre dossier</h2><div className="mt-4 space-y-4 text-muted-foreground"><p>Les pièces jointes sont privées et accessibles à vous et à l’administration. La photo d’identité est demandée uniquement pour une carte de collectionneur.</p><p>Les frais d’ouverture sont fixes : {openingFee.amount} {openingFee.currency}, quelle que soit la démarche. L’examen ne commence qu’après confirmation du paiement.</p><p className="border-t border-border pt-4">Le lien de paiement vous sera transmis dans « Mes demandes ». À compter de la confirmation du paiement, l’équipe vous répond sous 72 h maximum. Le paiement ne vaut pas délivrance d’une carte, preuve de propriété ni expertise d’authenticité.</p></div></aside>
     </div>
   </Shell>;
 }

@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { attachmentError, categoryLabels, emptyRequest, requestSchema, serviceLabels, type RequestForm, type ServiceKind } from "@/lib/collector";
+import { attachmentError, categoryLabels, collectorCardTypes, emptyRequest, openingFee, requestSchema, serviceLabels, type RequestForm, type ServiceKind } from "@/lib/collector";
 
 export function CollectorForm({ userId, email }: { userId: string; email: string }) {
   const cache = useQueryClient();
   const [form, setForm] = useState<RequestForm>({ ...emptyRequest, email });
   const [image, setImage] = useState<File | null>(null);
+  const [identityPhoto, setIdentityPhoto] = useState<File | null>(null);
   const [document, setDocument] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -19,15 +20,41 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
   const [reference, setReference] = useState("");
   const [consent, setConsent] = useState(false);
   const artwork = form.kind === "artwork" || form.kind === "ownership";
+  const card = form.kind === "card";
+  const custom = form.kind === "other";
+  const previewFile = card ? identityPhoto : image;
   useEffect(() => {
-    if (!image) { setPreview(""); return; }
-    const url = URL.createObjectURL(image); setPreview(url);
+    if (!previewFile) { setPreview(""); return; }
+    const url = URL.createObjectURL(previewFile); setPreview(url);
     return () => URL.revokeObjectURL(url);
-  }, [image]);
+  }, [previewFile]);
   const update = (key: keyof RequestForm, value: string) => setForm((old) => ({ ...old, [key]: value }));
+  const summaryEntries: [string, string][] = card
+    ? [
+      ["Catégorie de carte", form.collector_card_type],
+      ["Nom de la collection", form.collection_name],
+      ["Nombre de pièces", form.piece_count],
+      ["Origine", form.collection_origin],
+      ["Valeur estimée", form.estimated_value && form.estimated_currency ? `${form.estimated_value} ${form.estimated_currency}` : form.estimated_value],
+      ["Nom", form.full_name],
+      ["E-mail", form.email],
+      ["Téléphone", form.phone],
+      ["Adresse", form.address],
+    ].filter(([, value]) => value)
+    : custom
+      ? [["Besoin", form.title], ["Informations fournies", form.description], ["Nom", form.full_name], ["E-mail", form.email], ["Téléphone", form.phone], ["Adresse", form.address]].filter(([, value]) => value)
+      : Object.entries(form)
+        .filter(([key, value]) => key !== "kind" && value)
+        .map(([key, value]) => [
+          ({ full_name: "Nom", email: "E-mail", phone: "Téléphone", address: "Adresse", title: "Œuvre", category: "Catégorie", material: "Matériaux", dimensions: "Dimensions", era: "Époque", provenance: "Provenance", description: "Description" } as Record<string, string>)[key] ?? key,
+          key === "category" ? categoryLabels[value as keyof typeof categoryLabels] : value,
+        ]);
   const validate = () => {
     const result = requestSchema.safeParse(form);
-    const issue = !result.success ? result.error.issues[0]?.message : attachmentError(image, "image", artwork) ?? attachmentError(document, "document", form.kind === "ownership");
+    const issue = !result.success ? result.error.issues[0]?.message
+      : attachmentError(image, "image", artwork)
+        ?? attachmentError(identityPhoto, "image", card)
+        ?? attachmentError(document, "document", form.kind === "ownership");
     if (issue) { setError(issue); return false; }
     if (!consent) { setError("Confirmez l’exactitude des informations et votre droit de déposer ces pièces."); return false; }
     setError(""); return true;
@@ -50,8 +77,18 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
       };
       const image_path = await upload(artwork ? image : null, "photo");
       const document_path = await upload(artwork ? document : null, "justificatif");
+      const identity_photo_path = await upload(card ? identityPhoto : null, "photo-identite");
       const data = requestSchema.parse(form);
-      const { error: insertError } = await supabase.from("collector_requests").insert({ ...data, id, user_id: userId, image_path, document_path });
+      const { error: insertError } = await supabase.from("collector_requests").insert({
+        ...data,
+        piece_count: data.piece_count ? Number(data.piece_count) : null,
+        estimated_value: data.estimated_value ? Number(data.estimated_value.replace(",", ".")) : null,
+        id,
+        user_id: userId,
+        image_path,
+        document_path,
+        identity_photo_path,
+      });
       if (insertError) throw new Error("La demande n’a pas été enregistrée. Vérifiez votre connexion et réessayez.");
       inserted = true; setReference(id); setStep(3);
       await cache.invalidateQueries({ queryKey: ["collector-requests"] });
@@ -62,8 +99,8 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
   };
   if (step === 3) return <div role="status" className="py-8">
     <Check className="size-10 text-success" /><h2 className="mt-4 font-display text-4xl">Demande enregistrée</h2>
-    <p className="mt-4">{serviceLabels[form.kind]}{form.title && ` · ${form.title}`}</p><p className="mt-2 break-all text-sm text-muted-foreground">Dossier {reference}</p>
-    <div className="mt-6 border-l-2 border-primary pl-5"><p className="font-medium">Votre demande a bien été transmise à ICOM UNESCO Cameroun.</p><p className="mt-2 text-sm text-muted-foreground">Vous recevrez une réponse sous 72 h dans « Mes demandes », ci-dessous. Si des frais s’appliquent, un lien de paiement sécurisé vous y sera transmis. Cette demande ne constitue ni une carte délivrée, ni un titre de propriété validé.</p></div><Button variant="outline" className="mt-7" onClick={() => { setForm({ ...emptyRequest, email }); setImage(null); setDocument(null); setConsent(false); setError(""); setStep(1); }}>Nouvelle demande<ArrowRight /></Button>
+    <p className="mt-4">{serviceLabels[form.kind]}{(card ? form.collection_name : form.title) && ` · ${card ? form.collection_name : form.title}`}</p><p className="mt-2 break-all text-sm text-muted-foreground">Dossier {reference}</p>
+    <div className="mt-6 border-l-2 border-primary pl-5"><p className="font-medium">Votre demande a bien été transmise à ICOM UNESCO Cameroun.</p><p className="mt-2 text-sm text-muted-foreground">Les frais d’ouverture de dossier sont de {openingFee.amount} {openingFee.currency}. Le traitement commence après confirmation du paiement ; l’équipe vous répondra sous 72 h maximum à compter de cette confirmation. Le lien de paiement sera communiqué dans « Mes demandes ».</p><p className="mt-2 text-sm text-muted-foreground">Le dépôt et le paiement ne constituent ni une carte délivrée, ni un titre de propriété validé.</p></div><Button variant="outline" className="mt-7" onClick={() => { setForm({ ...emptyRequest, email }); setImage(null); setIdentityPhoto(null); setDocument(null); setConsent(false); setError(""); setStep(1); }}>Nouvelle demande<ArrowRight /></Button>
   </div>;
   return <div>
     <ol className="mb-8 flex flex-wrap gap-5 border-b border-border pb-5 text-sm"><li className={step === 1 ? "font-semibold text-primary" : "text-muted-foreground"}>01 · Informations</li><li className={step === 2 ? "font-semibold text-primary" : "text-muted-foreground"}>02 · Récapitulatif</li><li className="text-muted-foreground">03 · Dépôt</li></ol>
@@ -73,6 +110,21 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
       <div className="grid gap-5 sm:grid-cols-2">
         {([ ["full_name", "Nom complet", "text", 150], ["email", "Adresse e-mail", "email", 255], ["phone", "Téléphone", "tel", 30], ["address", "Adresse complète", "text", 500] ] as const).map(([key, label, type, max]) => <label key={key} className="space-y-2 text-sm"><span>{label} *</span><Input required type={type} maxLength={max} value={form[key]} onChange={(e) => update(key, e.target.value)} className="h-11 bg-card" /></label>)}
       </div>
+      {card && <>
+        <h2 className="mb-5 mt-9 font-display text-2xl">Votre collection</h2>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="space-y-2 text-sm"><span>Catégorie de carte *</span><select required value={form.collector_card_type} onChange={(e) => update("collector_card_type", e.target.value)} className="h-11 w-full rounded-md border border-input bg-card px-3"><option value="">Choisir une catégorie</option>{collectorCardTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
+          <label className="space-y-2 text-sm"><span>Nom de la collection *</span><Input required minLength={2} maxLength={200} value={form.collection_name} onChange={(e) => update("collection_name", e.target.value)} className="h-11 bg-card" /></label>
+          <label className="space-y-2 text-sm"><span>Nombre de pièces *</span><Input required type="number" min={1} max={1000000} step={1} value={form.piece_count} onChange={(e) => update("piece_count", e.target.value)} className="h-11 bg-card" /></label>
+          <label className="space-y-2 text-sm"><span>Valeur estimée de la collection *</span><Input required type="number" min="0.01" step="0.01" value={form.estimated_value} onChange={(e) => update("estimated_value", e.target.value)} className="h-11 bg-card" /></label>
+          <label className="space-y-2 text-sm"><span>Devise de la valeur estimée *</span><select required value={form.estimated_currency} onChange={(e) => update("estimated_currency", e.target.value)} className="h-11 w-full rounded-md border border-input bg-card px-3"><option value="">Choisir une devise</option><option value="EUR">EUR</option><option value="USD">USD</option></select></label>
+          <label className="space-y-2 text-sm sm:col-span-2"><span>Origine de la collection *</span><Textarea required minLength={2} maxLength={2000} value={form.collection_origin} onChange={(e) => update("collection_origin", e.target.value)} className="min-h-24 bg-card" /></label>
+        </div>
+        <h2 className="mb-5 mt-9 font-display text-2xl">Photo d’identité</h2>
+        <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photo du demandeur (format demi-carte) *</span><Input type="file" accept="image/jpeg,image/png,image/webp" className="mt-3 h-auto bg-card py-3" onChange={(e) => { const file = e.target.files?.[0] ?? null; const problem = attachmentError(file, "image", true); if (problem) { setError(problem); e.target.value = ""; setIdentityPhoto(null); } else { setError(""); setIdentityPhoto(file); } }} /></label>
+        <p className="mt-2 text-xs text-muted-foreground">JPG, PNG ou WebP · 10 Mo maximum. Cette photo est conservée dans votre dossier privé.</p>
+        {identityPhoto && <div className="relative mt-3 max-w-sm"><img src={preview} alt="Aperçu de la photo d’identité" className="h-48 w-full border border-border bg-card object-contain" /><Button type="button" size="icon" variant="secondary" aria-label="Retirer la photo d’identité" className="absolute right-2 top-2" onClick={() => setIdentityPhoto(null)}><X /></Button></div>}
+      </>}
       {artwork && <>
         <h2 className="mb-5 mt-9 font-display text-2xl">L’œuvre</h2><div className="grid gap-5 sm:grid-cols-2">
           <label className="space-y-2 text-sm"><span>Titre ou désignation *</span><Input required maxLength={200} value={form.title} onChange={(e) => update("title", e.target.value)} className="h-11 bg-card" /></label>
@@ -96,9 +148,10 @@ export function CollectorForm({ userId, email }: { userId: string; email: string
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       <Button type="submit" size="lg" className="mt-6">Vérifier ma demande<ArrowRight /></Button>
     </form> : <div>
-      <h2 className="font-display text-3xl">{serviceLabels[form.kind]}</h2><dl className="mt-6 grid gap-5 text-sm sm:grid-cols-2">{Object.entries(form).filter(([key, value]) => key !== "kind" && value && (form.kind !== "card" || ["full_name", "email", "phone", "address"].includes(key))).map(([key, value]) => <div key={key} className="min-w-0"><dt className="text-muted-foreground">{({ full_name: "Nom", email: "E-mail", phone: "Téléphone", address: "Adresse", title: form.kind === "other" ? "Besoin" : "Œuvre", category: "Catégorie", material: "Matériaux", dimensions: "Dimensions", era: "Époque", provenance: "Provenance", description: form.kind === "other" ? "Informations fournies" : "Description" } as Record<string, string>)[key]}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{key === "category" ? categoryLabels[value as keyof typeof categoryLabels] : value}</dd></div>)}</dl>
+      <h2 className="font-display text-3xl">{serviceLabels[form.kind]}</h2><dl className="mt-6 grid gap-5 text-sm sm:grid-cols-2">{summaryEntries.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd></div>)}</dl>
       {artwork && <p className="mt-5 break-words text-sm">Photo : {image?.name}{document && ` · Justificatif : ${document.name}`}</p>}
-      <div className="mt-7 border-y border-border py-5"><p className="font-medium">Aucun paiement à cette étape</p><p className="mt-2 text-sm text-muted-foreground">L’équipe examine votre dossier et vous répond sous 72 h. Les frais éventuels sont fixés après examen et réglés via un lien de paiement sécurisé.</p></div>
+      {card && identityPhoto && <p className="mt-5 break-words text-sm">Photo d’identité : {identityPhoto.name}</p>}
+      <div className="mt-7 border-y border-border py-5"><p className="font-medium">Frais d’ouverture de dossier : {openingFee.amount} {openingFee.currency}</p><p className="mt-2 text-sm text-muted-foreground">Le lien de paiement sera communiqué dans « Mes demandes ». L’examen du dossier commence après confirmation du paiement ; l’équipe vous répondra sous 72 h maximum à compter de cette confirmation.</p></div>
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       <div className="mt-7 flex flex-wrap gap-3"><Button variant="outline" disabled={busy} onClick={() => setStep(1)}><ArrowLeft />Modifier</Button><Button disabled={busy} onClick={submit}>{busy ? "Enregistrement…" : "Envoyer la demande"}<ShieldCheck /></Button></div>
     </div>}
