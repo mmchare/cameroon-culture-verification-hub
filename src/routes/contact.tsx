@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { contactSchema, type ContactForm, whatsappPhone, whatsappUrl } from "@/lib/contact";
+import { contactSchema, type ContactForm, whatsappPhone, whatsappUrl, yaoundeRegionalOfficeAddress } from "@/lib/contact";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -42,6 +42,7 @@ function Contact() {
         <div><h2 className="font-display text-2xl">Besoin d’aide rapidement ?</h2><p className="mt-2 text-sm text-muted-foreground">Contactez-nous sur WhatsApp au {whatsappPhone}.</p></div>
         <Button asChild size="lg"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle />Écrire sur WhatsApp</a></Button>
       </div>
+      <address className="mb-10 border-l-2 border-primary pl-5 text-sm not-italic leading-relaxed"><span className="font-medium">Adresse</span><br />{yaoundeRegionalOfficeAddress}</address>
       {sent ? <div role="status"><Check className="size-10 text-success" /><h2 className="mt-4 font-display text-4xl">Message enregistré</h2><p className="mt-3 text-muted-foreground">Merci. Votre message est disponible pour l’équipe ICOM UNESCO Cameroun. Aucun e-mail automatique n’a été envoyé.</p><Button variant="outline" className="mt-6" onClick={() => setSent(false)}>Écrire un autre message</Button></div> :
       <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
         {([["full_name", "Nom complet", "text", 150], ["email", "Adresse e-mail", "email", 255]] as const).map(([k, label, type, max]) => <label key={k} className="space-y-2 text-sm"><span>{label} *</span><Input required type={type} maxLength={max} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="h-11 bg-card" /></label>)}

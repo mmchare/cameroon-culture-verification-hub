@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const whatsappPhone = "+237 689 548 096";
 export const whatsappUrl = `https://wa.me/${whatsappPhone.replace(/\D/g, "")}?text=${encodeURIComponent("Bonjour, j’ai besoin d’informations sur vos services.")}`;
+export const yaoundeRegionalOfficeAddress = "Bureau régional de Yaoundé : situé à Bastos, rue 1794, BP 12909, Yaoundé.";
 
 export const contactSchema = z.object({
   full_name: z.string().trim().min(2, "Indiquez votre nom.").max(150),

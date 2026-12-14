@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { whatsappPhone, whatsappUrl } from "@/lib/contact";
+import { whatsappPhone, whatsappUrl, yaoundeRegionalOfficeAddress } from "@/lib/contact";
 
 const nav = [
   { to: "/musees", label: "Musées" },
@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="text-sm opacity-80 space-y-2">
             {nav.map((n) => <Link key={n.to} to={n.to} className="block hover:text-gold">{n.label}</Link>)}
           </div>
-          <div className="space-y-2 text-sm opacity-70">Yaoundé, Cameroun<br /><Link to="/contact" className="hover:text-gold">Nous écrire</Link><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="block hover:text-gold">WhatsApp · {whatsappPhone}</a></div>
+          <div className="space-y-2 text-sm opacity-70"><address className="not-italic">{yaoundeRegionalOfficeAddress}</address><Link to="/contact" className="block hover:text-gold">Nous écrire</Link><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="block hover:text-gold">WhatsApp · {whatsappPhone}</a></div>
         </div>
         <p className="border-t border-ink-foreground/10 py-5 text-center text-xs opacity-50">© 2026 ICOM UNESCO Cameroun</p>
       </footer>
