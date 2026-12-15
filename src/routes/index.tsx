@@ -2,6 +2,7 @@ import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ClipboardPlus, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
+import { HomeChatbot } from "@/components/HomeChatbot";
 import { artworks, images, museums, news } from "@/data/site";
 
 export const Route = createFileRoute("/")({
@@ -57,6 +58,7 @@ function Index() {
           ))}
         </div>
       </section>
+      <HomeChatbot />
     </Shell>
   );
 }
