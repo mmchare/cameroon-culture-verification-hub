@@ -1,43 +1,158 @@
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+import { extractImages, extractText, getDocumentProxy } from "unpdf";
 
 const instructions = `Tu es documentaliste pour ICOM UNESCO Cameroun. Rédige en français une fiche publique sobre et cohérente sur l'œuvre ou le document fourni.
 Décris uniquement ce qui est observable ou indiqué dans le document et dans les informations de l'administrateur. N'invente ni date, ni auteur, ni provenance, ni valeur, ni authenticité ; signale clairement les incertitudes.
 N'inclus aucune donnée personnelle sensible (téléphone, adresse, numéro d'identité) même si elle figure dans le document.
 Le titre est court ; la description fait 120 à 350 mots, en paragraphes.
-« doc_type » nomme la nature du document (ex. Photographie d'œuvre, Carte de collectionneur, Titre de propriété). « reserves » liste en phrases courtes ce qui manque ou reste à vérifier pour établir le dossier (titre de propriété, provenance, dimensions, date, auteur, photos complémentaires…) ; chaîne vide seulement si rien ne manque.`;
+« doc_type » nomme la nature du document (ex. Photographie d'œuvre, Carte de collectionneur, Titre de propriété). « reserves » liste en phrases courtes ce qui manque ou reste à vérifier pour établir le dossier (titre de propriété, provenance, dimensions, date, auteur, photos complémentaires…) ; chaîne vide seulement si rien ne manque.
+Réponds uniquement en JSON valide avec les clés title, description, doc_type et reserves.`;
 
-function friendly(e: unknown): string {
-  if (!(e instanceof GatewayError)) return "L’analyse a échoué. Réessayez.";
-  console.error("AI gateway", e.code, e.httpStatus, e.ids);
-  if (e.httpStatus === 402) return "Les crédits IA de l’espace de travail sont épuisés. Rechargez-les puis réessayez.";
-  if (e.httpStatus === 429) return "Le service IA est momentanément saturé. Réessayez dans un instant.";
-  if (e.httpStatus === 401) return "La clé du service IA est absente ou refusée sur cet hébergement.";
-  return "L’analyse IA a échoué. Réessayez.";
+type GroqContent =
+  { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
 }
 
-/** Rédige titre + description à partir d'une image ou d'un PDF via l'IA intégrée de Lovable. */
-export async function describeDocument(input: { bytes: ArrayBuffer; mimeType: string; fileName: string; notes: string }) {
-  const u8 = new Uint8Array(input.bytes); let bin = ""; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
-  const dataUrl = `data:${input.mimeType};base64,${btoa(bin)}`;
-  const notes = input.notes ? `Informations complémentaires de l'administrateur :\n${input.notes}` : "Aucune information complémentaire.";
-  const media = input.mimeType === "application/pdf"
-    ? { type: "input_file" as const, filename: input.fileName || "document.pdf", file_data: dataUrl }
-    : { type: "input_image" as const, image_url: dataUrl, detail: "auto" as const };
-  let text = "";
+async function pdfContent(bytes: ArrayBuffer): Promise<GroqContent[]> {
+  const pdf = await getDocumentProxy(new Uint8Array(bytes), { maxImageSize: 8_000_000 });
   try {
-    const stream = await streamResponse({
-      model: "openai/gpt-6-astra",
-      instructions,
-      input: [{ role: "user", content: [{ type: "input_text", text: `${notes}\n\nVoici le document à décrire.` }, media] }],
-      text: { format: { type: "json_schema", name: "fiche", strict: true, schema: { type: "object", additionalProperties: false, required: ["title", "description", "doc_type", "reserves"], properties: { title: { type: "string" }, description: { type: "string" }, doc_type: { type: "string" }, reserves: { type: "string" } } } } },
+    const pages = Array.from({ length: Math.min(pdf.numPages, 8) }, (_, index) => index + 1);
+    const { text } = await extractText(pdf, { mergePages: true, pages });
+    const content: GroqContent[] = [
+      {
+        type: "text",
+        text: `Texte extrait des premières pages du PDF :\n${text.slice(0, 30_000)}`,
+      },
+    ];
+    const images = await extractImages(pdf, 1, { format: "png" });
+    const firstPageImage = images.sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (firstPageImage && firstPageImage.data.byteLength <= 5 * 1024 * 1024) {
+      content.push({
+        type: "image_url",
+        image_url: { url: `data:image/png;base64,${toBase64(firstPageImage.data)}` },
+      });
+    }
+    if (!text.trim() && !firstPageImage) {
+      throw new Error(
+        "Ce PDF ne contient pas de texte exploitable ni d’image lisible. Envoyez une photo ou un scan de sa première page.",
+      );
+    }
+    if (!text.trim() && firstPageImage && firstPageImage.data.byteLength > 5 * 1024 * 1024) {
+      throw new Error(
+        "L’image extraite du PDF est trop volumineuse. Envoyez plutôt une photo de la page.",
+      );
+    }
+    return content;
+  } finally {
+    await pdf.loadingTask.destroy();
+  }
+}
+
+function providerError(status: number): string {
+  console.error("Groq API request failed", status);
+  if (status === 401 || status === 403)
+    return "La clé Groq est absente ou refusée. Vérifiez GROQ_API_KEY dans les variables d’environnement.";
+  if (status === 429) return "Le quota Groq est momentanément épuisé. Réessayez plus tard.";
+  if (status === 413)
+    return "Le fichier est trop volumineux pour l’analyse. Réduisez sa taille puis réessayez.";
+  if (status >= 500)
+    return "Le service Groq est momentanément indisponible. Réessayez dans un instant.";
+  return "L’analyse IA a échoué. Vérifiez la configuration Groq puis réessayez.";
+}
+
+/** Rédige titre et description avec Groq ; la clé API reste exclusivement côté serveur. */
+export async function describeDocument(input: {
+  bytes: ArrayBuffer;
+  mimeType: string;
+  notes: string;
+}) {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey)
+    throw new Error("Configurez GROQ_API_KEY dans les variables d’environnement de Vercel.");
+
+  const notes = input.notes
+    ? `Informations complémentaires de l'administrateur :\n${input.notes}`
+    : "Aucune information complémentaire.";
+  let content: GroqContent[];
+  if (input.mimeType === "application/pdf") {
+    content = await pdfContent(input.bytes);
+  } else if (["image/jpeg", "image/png", "image/webp"].includes(input.mimeType)) {
+    content = [
+      { type: "text", text: `${notes}\n\nVoici le document à décrire.` },
+      {
+        type: "image_url",
+        image_url: {
+          url: `data:${input.mimeType};base64,${toBase64(new Uint8Array(input.bytes))}`,
+        },
+      },
+    ];
+  } else {
+    throw new Error("Ce format de document n’est pas pris en charge.");
+  }
+  if (input.mimeType === "application/pdf") {
+    content.unshift({ type: "text", text: `${notes}\n\nVoici le document à décrire.` });
+  }
+
+  let response: Response;
+  try {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({
+        model: process.env.GROQ_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+        messages: [
+          { role: "system", content: instructions },
+          { role: "user", content },
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.2,
+      }),
     });
-    for await (const ev of stream) if (ev.type === "response.output_text.delta") text += ev.delta;
-  } catch (e) { throw new Error(friendly(e)); }
-  let parsed: { title?: unknown; description?: unknown; doc_type?: unknown; reserves?: unknown } = {};
-  try { parsed = JSON.parse(text); } catch { /* handled below */ }
-  const title = typeof parsed.title === "string" ? parsed.title.trim().slice(0, 200) : "";
-  const description = typeof parsed.description === "string" ? parsed.description.trim().slice(0, 10000) : "";
+  } catch {
+    throw new Error("Impossible de joindre Groq. Vérifiez la connexion du serveur puis réessayez.");
+  }
+  if (!response.ok) throw new Error(providerError(response.status));
+
+  const payload: unknown = await response.json();
+  const raw =
+    typeof payload === "object" && payload !== null && "choices" in payload
+      ? (payload as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message
+          ?.content
+      : undefined;
+  if (typeof raw !== "string")
+    throw new Error("Groq n’a pas renvoyé de réponse exploitable. Réessayez.");
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("Groq n’a pas produit une fiche valide. Réessayez.");
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error("Groq n’a pas produit une fiche valide. Réessayez.");
+  }
+  const fields = parsed as {
+    title?: unknown;
+    description?: unknown;
+    doc_type?: unknown;
+    reserves?: unknown;
+  };
+  const title = typeof fields.title === "string" ? fields.title.trim().slice(0, 200) : "";
+  const description =
+    typeof fields.description === "string" ? fields.description.trim().slice(0, 10_000) : "";
   if (!description) throw new Error("L’IA n’a pas produit de description exploitable. Réessayez.");
-  const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
-  return { title, description, doc_type: str(parsed.doc_type, 120), reserves: str(parsed.reserves, 4000) };
+  const str = (value: unknown, limit: number) =>
+    typeof value === "string" ? value.trim().slice(0, limit) : "";
+  return {
+    title,
+    description,
+    doc_type: str(fields.doc_type, 120),
+    reserves: str(fields.reserves, 4000),
+  };
 }

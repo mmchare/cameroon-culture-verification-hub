@@ -29,13 +29,13 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use the Lovable OAuth broker; the Lovable AI Gateway is allowed (user's choice) and needs LOVABLE_API_KEY set in Vercel env. Why: the user will host on Vercel.
+- The app must stay deployable on Vercel: use only the browser backend client and portable auth (email/password); do not use the Lovable OAuth broker. Document-description generation uses Groq from an admin-checked server function and requires the server-only GROQ_API_KEY in Vercel env. Why: the user will host on Vercel.
 - Certificate verification goes through the `verify_certificate` database function; the certificates table is readable only by admins. Why: the public can check one reference without listing all holders.
 - Collector workflows use browser-client queries with owner/admin database policies and private, owner-prefixed attachments; an insert trigger verifies attachment ownership. Why: dossiers must remain portable and confidential.
 - Collector requests do not issue certificates or establish legal ownership automatically. Why: a submitted dossier and a successful payment are not an administrative decision.
 - Collector requests have no upfront price or checkout: admins reply in `request_replies` (visible to the owner) and may attach an https payment link after review. Contact form inserts into `contact_messages` (anon insert-only, admin read). Why: fees depend on each dossier.
 - The legacy sandbox payment route is unlinked; if revived, collector payments remain sandbox-only: the owner-scoped database function recomputes amounts and records `test_paid`; the local simulator supports Mobile Money and a fictitious card, with no provider calls or automatic Stripe fallback. Future live checkout must use a portable hosted provider checkout and verified server-side payment status. Why: prevent accidental live collection while a suitable merchant account is not connected.
-- Document records: admins upload originals to a private bucket; the Lovable AI Gateway SDK (from an admin-checked server function) only drafts the description; the public reads published records solely via `verify_document(ref)`, never notes or files. Why: portable to Vercel, human review before publication, confidential originals.
+- Document records: admins upload originals to a private bucket; Groq (called from an admin-checked server function) only drafts the description; the public reads published records solely via `verify_document(ref)`, never notes or files. Why: portable to Vercel, human review before publication, confidential originals.
 
 - Public page metadata uses the shared SEO helper; canonical links belong to leaf routes only. Why: keep page identity consistent without duplicated head tags.
 - The sitemap derives public URLs from required route staticData.sitemap decisions; private account, admin, auth and checkout pages are excluded. Why: new public pages stay discoverable without exposing confidential workflows.

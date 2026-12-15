@@ -16,7 +16,7 @@ export const generateDocumentDescription = createServerFn({ method: "POST" })
     const { data: file, error } = await context.supabase.storage.from("admin-documents").download(doc.file_path);
     if (error || !file) throw new Error("Le fichier original n’a pas pu être lu.");
     try {
-      const result = await describeDocument({ bytes: await file.arrayBuffer(), mimeType: doc.mime_type, fileName: doc.file_name, notes: data.notes });
+      const result = await describeDocument({ bytes: await file.arrayBuffer(), mimeType: doc.mime_type, notes: data.notes });
       const { error: saveError } = await context.supabase.from("document_records").update({ description: result.description, doc_type: result.doc_type, reserves: result.reserves, admin_notes: data.notes, ...(result.title ? { title: result.title } : {}) }).eq("id", doc.id);
       if (saveError) throw new Error("La description n’a pas pu être enregistrée.");
       return { error: "", ...result };
