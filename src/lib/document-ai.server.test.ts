@@ -69,6 +69,8 @@ describe("Génération Groq des fiches documentaires", () => {
       doc_type: "Photographie d’œuvre",
       reserves: "La provenance reste à vérifier.",
     });
+    const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(requestBody.model).toBe("qwen/qwen3.8-27b");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.groq.com/openai/v1/chat/completions",
       expect.objectContaining({

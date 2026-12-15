@@ -140,7 +140,7 @@ export async function describeDocument(input: {
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(60_000),
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+        model: process.env.GROQ_MODEL || "qwen/qwen3.8-27b",
         messages: [
           { role: "system", content: instructions },
           { role: "user", content },
