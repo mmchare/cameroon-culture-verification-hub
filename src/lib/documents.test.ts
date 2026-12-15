@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachmentsOf, documentFileError, documentFilesError, maxDocumentFiles, normalizeRef, publishSchema } from "./documents";
+import { attachmentsOf, mergeFiles, documentFileError, documentFilesError, maxDocumentFiles, normalizeRef, publishSchema } from "./documents";
 
 describe("Fiches documentaires", () => {
   it("accepte une photo ou un PDF de 10 Mo maximum", () => {
@@ -39,5 +39,12 @@ describe("Fiches documentaires", () => {
     ] });
     expect(files.map((f) => f.position)).toEqual([1, 2]);
     expect(files[1]?.file_name).toBe("b.pdf");
+  });
+  it("ajoute les nouveaux fichiers à la sélection au lieu de la remplacer", () => {
+    const a = { name: "a.png", size: 10, lastModified: 1 };
+    const b = { name: "b.pdf", size: 20, lastModified: 2 };
+    expect(mergeFiles([a], [b])).toEqual([a, b]);
+    expect(mergeFiles([a, b], [{ ...a }, { name: "c.png", size: 5, lastModified: 3 }]).map((f) => f.name)).toEqual(["a.png", "b.pdf", "c.png"]);
+    expect(mergeFiles([], [a, { ...a }])).toHaveLength(1);
   });
 });

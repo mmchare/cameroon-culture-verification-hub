@@ -21,6 +21,12 @@ export function documentFilesError(files: { size: number; type: string }[]): str
   for (const file of files) { const problem = documentFileError(file); if (problem) return problem; }
   return null;
 }
+/** Ajoute de nouveaux fichiers à la sélection en cours, sans doublon (même nom, taille et date). */
+export function mergeFiles<T extends { name: string; size: number; lastModified: number }>(current: T[], added: T[]): T[] {
+  const id = (f: T) => `${f.name}:${f.size}:${f.lastModified}`;
+  const seen = new Set(current.map(id));
+  return [...current, ...added.filter((f) => !seen.has(id(f)) && seen.add(id(f)))];
+}
 /**
  * Liste ordonnée des pièces d'une fiche. Le fichier principal de la fiche sert de repli tant que la
  * liste des pièces est vide (fiches créées avant l'ajout de plusieurs fichiers).

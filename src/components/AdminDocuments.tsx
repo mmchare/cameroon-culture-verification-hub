@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileText, Sparkles, Upload } from "lucide-react";
+import { FileText, Sparkles, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { documentFilesError, maxDocumentFiles, publishSchema } from "@/lib/documents";
+import { documentFilesError, maxDocumentFiles, mergeFiles, publishSchema } from "@/lib/documents";
 import { DocumentFiles } from "@/components/DocumentFiles";
 import { attachmentRows, untypedDb, uploadDocumentFiles } from "@/lib/document-upload";
 import { generateDocumentDescription } from "@/lib/documents.functions";
@@ -67,8 +67,9 @@ export function AdminDocuments({ userId }: { userId: string }) {
     <h2 className="font-display text-3xl">Fiches documentaires</h2>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Déposez une ou plusieurs photos ou PDF (jusqu’à {maxDocumentFiles} fichiers par fiche) : Groq propose une description à relire avant publication, à partir du premier fichier. Le texte des PDF est extrait et leur première page peut être analysée en image. Après la mise à jour SQL, la base attribue automatiquement une référence au format UNESCO-ICOM-CM-AAAA-00001. Le public ne voit la fiche qu’après publication.</p>
     <form onSubmit={create} className="mt-6 grid gap-4 border border-border bg-card p-5 md:grid-cols-2">
-      <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photos ou documents *</span><Input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-3 h-auto py-3" onChange={(e) => { const list = Array.from(e.target.files ?? []); setErr(list.length ? documentFilesError(list) ?? "" : ""); setFiles(list); }} /><span className="mt-2 block text-xs text-muted-foreground">JPG, PNG, WebP ou PDF · 10 Mo maximum par fichier · {maxDocumentFiles} fichiers maximum</span>{files.length > 0 && <span className="mt-2 block text-xs">{files.length} fichier{files.length > 1 ? "s" : ""} : {files.map((f) => f.name).join(", ")}</span>}</label>
+      <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photos ou documents *</span><Input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-3 h-auto py-3" onChange={(e) => { const added = Array.from(e.target.files ?? []); e.target.value = ""; if (added.length === 0) return; const list = mergeFiles(files, added); setErr(documentFilesError(list) ?? ""); setFiles(list); }} /><span className="mt-2 block text-xs text-muted-foreground">JPG, PNG, WebP ou PDF · 10 Mo maximum par fichier · {maxDocumentFiles} fichiers maximum</span></label>
       <label className="block text-sm"><span>Informations complémentaires pour l’IA</span><Textarea maxLength={6000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Origine, ethnie, matériaux, historique connu…" className="mt-3 min-h-24" /></label>
+      {files.length > 0 && <ul className="divide-y divide-border border border-border bg-background text-sm md:col-span-2">{files.map((f, i) => <li key={`${f.name}:${f.size}:${f.lastModified}`} className="flex items-center gap-3 p-3"><FileText className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{f.name}</span><span className="shrink-0 font-mono text-xs text-muted-foreground">{i === 0 ? "Principal" : `Pièce ${i + 1}`}</span><button type="button" aria-label={`Retirer ${f.name}`} className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => { const list = files.filter((_, j) => j !== i); setFiles(list); setErr(list.length ? documentFilesError(list) ?? "" : ""); }}><X className="size-4" /></button></li>)}</ul>}
       <div className="md:col-span-2"><Button type="submit" disabled={busy || ai.isPending}><Sparkles />{busy ? "Dépôt…" : ai.isPending ? "Analyse en cours…" : "Déposer et générer la description"}</Button></div>
     </form>
     {err && <p role="alert" className="mt-3 text-sm text-destructive">{err}</p>}
