@@ -105,7 +105,6 @@ function DocResult({ doc }: { doc: Doc }) {
           </figure>
         ))}
       </div>
-      <p className="mt-5 text-xs text-muted-foreground">Fiche descriptive rédigée avec assistance et relue par l’administration ; elle ne vaut ni certificat d’authenticité ni titre de propriété.</p>
     </div>
   </article>;
 }
