@@ -53,8 +53,37 @@ async function pdfContent(bytes: ArrayBuffer): Promise<GroqContent[]> {
   }
 }
 
-function providerError(status: number): string {
-  console.error("Groq API request failed", status);
+function providerError(status: number, body: string, requestId: string | null): string {
+  let code = "";
+  let message = "";
+  try {
+    const payload: unknown = JSON.parse(body);
+    if (typeof payload === "object" && payload !== null && "error" in payload) {
+      const error = (payload as { error?: { code?: unknown; message?: unknown; type?: unknown } })
+        .error;
+      if (error && typeof error === "object") {
+        code =
+          typeof error.code === "string"
+            ? error.code
+            : typeof error.type === "string"
+              ? error.type
+              : "";
+        message = typeof error.message === "string" ? error.message : "";
+      }
+    }
+  } catch {
+    // The status code still provides a useful diagnostic when Groq returns a non-JSON error.
+  }
+  message = Array.from(message, (character) =>
+    character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127 ? " " : character,
+  )
+    .join("")
+    .replace(/Bearer\s+\S+/gi, "Bearer [masqué]")
+    .replace(/gsk_[A-Za-z0-9_-]+/g, "[clé masquée]")
+    .trim()
+    .slice(0, 300);
+  console.error("Groq API request failed", { status, code, message, requestId });
+
   if (status === 401 || status === 403)
     return "La clé Groq est absente ou refusée. Vérifiez GROQ_API_KEY dans les variables d’environnement.";
   if (status === 429) return "Le quota Groq est momentanément épuisé. Réessayez plus tard.";
@@ -62,6 +91,12 @@ function providerError(status: number): string {
     return "Le fichier est trop volumineux pour l’analyse. Réduisez sa taille puis réessayez.";
   if (status >= 500)
     return "Le service Groq est momentanément indisponible. Réessayez dans un instant.";
+  if (status === 404)
+    return "Le modèle configuré est introuvable chez Groq. Vérifiez GROQ_MODEL dans Vercel.";
+  if (status === 400 || status === 415 || status === 422) {
+    const detail = message ? ` Détail Groq : ${message}` : "";
+    return `Groq a rejeté la requête (${status}). Vérifiez le modèle et le format du document.${detail}`;
+  }
   return "L’analyse IA a échoué. Vérifiez la configuration Groq puis réessayez.";
 }
 
@@ -117,9 +152,20 @@ export async function describeDocument(input: {
   } catch {
     throw new Error("Impossible de joindre Groq. Vérifiez la connexion du serveur puis réessayez.");
   }
-  if (!response.ok) throw new Error(providerError(response.status));
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new Error(providerError(response.status, body, response.headers.get("x-request-id")));
+  }
 
-  const payload: unknown = await response.json();
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    console.error("Groq API returned invalid JSON", {
+      requestId: response.headers.get("x-request-id"),
+    });
+    throw new Error("Groq a renvoyé une réponse illisible. Réessayez dans un instant.");
+  }
   const raw =
     typeof payload === "object" && payload !== null && "choices" in payload
       ? (payload as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message

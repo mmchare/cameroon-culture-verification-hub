@@ -114,4 +114,49 @@ describe("Génération Groq des fiches documentaires", () => {
     );
     await expect(describeDocument(input)).rejects.toThrow("quota Groq");
   });
+
+  it("explique quand le modèle demandé n’existe pas", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test-secret");
+    vi.stubEnv("GROQ_MODEL", "modele-inexistant");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ error: { code: "model_not_found", message: "model not found" } }),
+            {
+              status: 404,
+              headers: { "x-request-id": "req-test" },
+            },
+          ),
+      ),
+    );
+    await expect(describeDocument(input)).rejects.toThrow("Vérifiez GROQ_MODEL dans Vercel");
+  });
+
+  it("expose le diagnostic Groq pour les requêtes refusées sans révéler une clé", async () => {
+    vi.stubEnv("GROQ_API_KEY", "test-secret");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: {
+                code: "invalid_request",
+                message: "Invalid image; bearer gsk_do-not-show-this",
+              },
+            }),
+            { status: 400 },
+          ),
+      ),
+    );
+    const result = await describeDocument(input).catch((error: unknown) =>
+      error instanceof Error ? error.message : "",
+    );
+    expect(result).toContain("Détail Groq");
+    expect(result).not.toContain("gsk_do-not-show-this");
+  });
 });
