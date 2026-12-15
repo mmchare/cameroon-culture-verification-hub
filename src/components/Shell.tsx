@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/BrandMark";
 import { contactEmail, whatsappPhone, whatsappUrl, yaoundeRegionalOfficeAddress } from "@/lib/contact";
 
 const nav = [
@@ -24,10 +23,11 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
           <Link
             to="/"
-            className="flex items-baseline"
-            aria-label="UNESCO × ICOM Cameroun — accueil"
+            className="flex items-baseline gap-2"
+            aria-label="ICOM UNESCO Cameroun — accueil"
           >
-            <BrandMark className="text-xl" />
+            <span className="font-display text-2xl font-semibold tracking-wide text-primary">ICOM UNESCO</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Cameroun</span>
           </Link>
           <nav className="hidden gap-4 xl:flex">
             {nav.map((n) => (
@@ -46,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-3">
           <div>
-            <p><BrandMark className="text-2xl" inverse /></p>
+            <p className="font-display text-3xl text-gold">ICOM UNESCO Cameroun</p>
             <p className="mt-3 text-sm opacity-70">Comité national du Conseil international des musées. Préserver, documenter et transmettre le patrimoine camerounais.</p>
           </div>
           <div className="text-sm opacity-80 space-y-2">
