@@ -6,21 +6,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { documentFileError, publishSchema } from "@/lib/documents";
+import { documentFilesError, maxDocumentFiles, publishSchema } from "@/lib/documents";
+import { DocumentFiles } from "@/components/DocumentFiles";
+import { attachmentRows, untypedDb, uploadDocumentFiles } from "@/lib/document-upload";
 import { generateDocumentDescription } from "@/lib/documents.functions";
 
-type Doc = { id: string; ref: string; title: string; description: string; admin_notes: string; file_name: string; status: string; doc_type: string; holder: string; reserves: string };
+type Doc = { id: string; ref: string; title: string; description: string; admin_notes: string; file_name: string; file_path: string; mime_type: string; status: string; doc_type: string; holder: string; reserves: string };
+const docColumns = "id,ref,title,description,admin_notes,file_name,file_path,mime_type,status,doc_type,holder,reserves";
 
 export function AdminDocuments({ userId }: { userId: string }) {
   const cache = useQueryClient();
   const generate = useServerFn(generateDocumentDescription);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [notes, setNotes] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<Doc | null>(null);
   const docs = useQuery({ queryKey: ["document-records"], queryFn: async () => {
-    const { data, error } = await supabase.from("document_records").select("id,ref,title,description,admin_notes,file_name,status,doc_type,holder,reserves").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("document_records").select(docColumns).order("created_at", { ascending: false });
     if (error) throw error; return data as Doc[];
   } });
   const ai = useMutation({ mutationFn: (d: { id: string; notes: string }) => generate({ data: d }), onSettled: () => cache.invalidateQueries({ queryKey: ["document-records"] }) });
@@ -32,16 +35,25 @@ export function AdminDocuments({ userId }: { userId: string }) {
     if ("description" in res) setEdit({ ...doc, admin_notes: n, title: res.title || doc.title, description: res.description, doc_type: res.doc_type || doc.doc_type, reserves: res.reserves });
   };
   const create = async (e: React.FormEvent) => {
-    e.preventDefault(); const problem = documentFileError(file); if (problem || !file) return setErr(problem ?? "");
+    e.preventDefault(); const problem = documentFilesError(files); if (problem) return setErr(problem);
     setBusy(true); setErr("");
-    const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string, string>)[file.type];
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-    const up = await supabase.storage.from("admin-documents").upload(path, file, { contentType: file.type, upsert: false });
-    if (up.error) { setBusy(false); return setErr("Le téléchargement a échoué. Réessayez."); }
-    const { data, error } = await supabase.from("document_records").insert({ file_path: path, file_name: file.name.slice(0, 200), mime_type: file.type, admin_notes: notes.trim() }).select("id,ref,title,description,admin_notes,file_name,status,doc_type,holder,reserves").single();
-    if (error || !data) { await supabase.storage.from("admin-documents").remove([path]); setBusy(false); return setErr("La fiche n’a pas été créée."); }
-    setFile(null); (e.target as HTMLFormElement).reset(); await cache.invalidateQueries({ queryKey: ["document-records"] }); setBusy(false);
+    let uploaded: Awaited<ReturnType<typeof uploadDocumentFiles>>;
+    try { uploaded = await uploadDocumentFiles(userId, files); }
+    catch (x) { setBusy(false); return setErr(x instanceof Error ? x.message : "Le téléchargement a échoué. Réessayez."); }
+    const main = uploaded[0];
+    if (!main) { setBusy(false); return setErr("Ajoutez au moins une photo ou un document PDF."); }
+    const { data, error } = await supabase.from("document_records").insert({ file_path: main.path, file_name: main.name, mime_type: main.type, admin_notes: notes.trim() }).select(docColumns).single();
+    if (error || !data) { await supabase.storage.from("admin-documents").remove(uploaded.map((u) => u.path)); setBusy(false); return setErr("La fiche n’a pas été créée."); }
+    // Liste des pièces : le premier fichier reste le fichier principal de la fiche.
+    const attach = await untypedDb.from("document_attachments").insert(attachmentRows(data.id, uploaded));
+    let warning = "";
+    if (attach.error && uploaded.length > 1) {
+      await supabase.storage.from("admin-documents").remove(uploaded.slice(1).map((u) => u.path));
+      warning = "La fiche est créée avec son fichier principal seulement : les autres fichiers n’ont pas pu être enregistrés.";
+    }
+    setFiles([]); (e.target as HTMLFormElement).reset(); await cache.invalidateQueries({ queryKey: ["document-records"] }); setBusy(false);
     setEdit(data as Doc); await runAi(data as Doc, notes.trim()); setNotes("");
+    if (warning) setErr((previous) => (previous ? `${previous} ${warning}` : warning));
   };
   const save = async (publish: boolean) => {
     if (!edit) return; setErr("");
@@ -53,15 +65,16 @@ export function AdminDocuments({ userId }: { userId: string }) {
 
   return <section className="mt-14">
     <h2 className="font-display text-3xl">Fiches documentaires</h2>
-    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Déposez une photo ou un PDF : Groq propose une description à relire avant publication. Le texte des PDF est extrait et leur première page peut être analysée en image. Après la mise à jour SQL, la base attribue automatiquement une référence au format UNESCO-ICOM-CM-AAAA-00001. Le public ne voit la fiche qu’après publication.</p>
+    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Déposez une ou plusieurs photos ou PDF (jusqu’à {maxDocumentFiles} fichiers par fiche) : Groq propose une description à relire avant publication, à partir du premier fichier. Le texte des PDF est extrait et leur première page peut être analysée en image. Après la mise à jour SQL, la base attribue automatiquement une référence au format UNESCO-ICOM-CM-AAAA-00001. Le public ne voit la fiche qu’après publication.</p>
     <form onSubmit={create} className="mt-6 grid gap-4 border border-border bg-card p-5 md:grid-cols-2">
-      <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photo ou document *</span><Input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-3 h-auto py-3" onChange={(e) => { const f = e.target.files?.[0] ?? null; setErr(documentFileError(f) ?? ""); setFile(f); }} /><span className="mt-2 block text-xs text-muted-foreground">JPG, PNG, WebP ou PDF · 10 Mo maximum</span></label>
+      <label className="block text-sm"><span className="flex items-center gap-2"><Upload className="size-4" />Photos ou documents *</span><Input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="mt-3 h-auto py-3" onChange={(e) => { const list = Array.from(e.target.files ?? []); setErr(list.length ? documentFilesError(list) ?? "" : ""); setFiles(list); }} /><span className="mt-2 block text-xs text-muted-foreground">JPG, PNG, WebP ou PDF · 10 Mo maximum par fichier · {maxDocumentFiles} fichiers maximum</span>{files.length > 0 && <span className="mt-2 block text-xs">{files.length} fichier{files.length > 1 ? "s" : ""} : {files.map((f) => f.name).join(", ")}</span>}</label>
       <label className="block text-sm"><span>Informations complémentaires pour l’IA</span><Textarea maxLength={6000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Origine, ethnie, matériaux, historique connu…" className="mt-3 min-h-24" /></label>
       <div className="md:col-span-2"><Button type="submit" disabled={busy || ai.isPending}><Sparkles />{busy ? "Dépôt…" : ai.isPending ? "Analyse en cours…" : "Déposer et générer la description"}</Button></div>
     </form>
     {err && <p role="alert" className="mt-3 text-sm text-destructive">{err}</p>}
     {edit && <div className="mt-6 space-y-4 border-l-2 border-primary bg-secondary/50 p-5">
       <p className="font-mono text-sm">Identifiant : {edit.ref}</p>
+      <DocumentFiles key={edit.id} doc={edit} userId={userId} />
       <label className="block text-sm">Titre<Input value={edit.title} maxLength={200} onChange={(e) => setEdit({ ...edit, title: e.target.value })} className="mt-2 bg-card" /></label>
       <div className="grid gap-4 md:grid-cols-2"><label className="block text-sm">Type de document<Input value={edit.doc_type} maxLength={120} onChange={(e) => setEdit({ ...edit, doc_type: e.target.value })} className="mt-2 bg-card" /></label><label className="block text-sm">Détenteur / titulaire (public)<Input value={edit.holder} maxLength={200} onChange={(e) => setEdit({ ...edit, holder: e.target.value })} className="mt-2 bg-card" /></label></div>
       <label className="block text-sm">Avis de réserve — éléments manquants (public)<Textarea value={edit.reserves} maxLength={4000} onChange={(e) => setEdit({ ...edit, reserves: e.target.value })} placeholder="Laisser vide si le dossier est complet." className="mt-2 min-h-24 bg-card" /></label>

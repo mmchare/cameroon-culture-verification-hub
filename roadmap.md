@@ -14,6 +14,7 @@
 - [x] Description éditable et publication volontaire ; consultation publique par identifiant exact.
 - [x] Analyse des documents par Groq depuis le serveur (clé GROQ_API_KEY à configurer dans Vercel).
 - [x] Résultat public : pièce (photo ou lecteur PDF), notice, type, titulaire et avis de réserve.
+- [x] Plusieurs fichiers par fiche (jusqu’à 20, 10 Mo chacun) : dépôt multiple, ajout et retrait après création, affichage de toutes les pièces à la vérification. Nécessite la table `document_attachments` (appliquée via Lovable) ; repli sur le fichier principal sans elle.
 - [ ] Vérifications des droits et du parcours administration vers consultation publique.
 
 # SEO public

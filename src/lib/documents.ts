@@ -12,5 +12,23 @@ export function documentFileError(file: { size: number; type: string } | null): 
   if (file.size === 0 || file.size > 10 * 1024 * 1024) return "Le fichier doit contenir des données et ne pas dépasser 10 Mo.";
   return null;
 }
+export const maxDocumentFiles = 20;
+export type DocumentAttachment = { id?: string; file_path: string; file_name: string; mime_type: string; position: number };
+/** Valide un lot de fichiers : au moins un, vingt au plus, chacun conforme aux règles d'un fichier. */
+export function documentFilesError(files: { size: number; type: string }[]): string | null {
+  if (files.length === 0) return "Ajoutez au moins une photo ou un document PDF.";
+  if (files.length > maxDocumentFiles) return `Vous pouvez joindre ${maxDocumentFiles} fichiers au maximum par fiche.`;
+  for (const file of files) { const problem = documentFileError(file); if (problem) return problem; }
+  return null;
+}
+/**
+ * Liste ordonnée des pièces d'une fiche. Le fichier principal de la fiche sert de repli tant que la
+ * liste des pièces est vide (fiches créées avant l'ajout de plusieurs fichiers).
+ */
+export function attachmentsOf(doc: { file_path: string; file_name?: string | undefined; mime_type: string; attachments?: DocumentAttachment[] | null | undefined }): DocumentAttachment[] {
+  const list = [...(doc.attachments ?? [])].sort((a, b) => a.position - b.position);
+  if (list.length > 0) return list;
+  return [{ file_path: doc.file_path, file_name: doc.file_name ?? "Document", mime_type: doc.mime_type, position: 1 }];
+}
 /** Les références documentaires se saisissent sans tenir compte des espaces ni de la casse. */
 export const normalizeRef = (ref: string) => ref.trim().toUpperCase();
